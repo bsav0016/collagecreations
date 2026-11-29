@@ -100,8 +100,9 @@ function PrivacyPolicy(): React.ReactElement {
         30 days if you've signed in. We don't use advertising cookies. To see how many people visit
         the Site and which pages and links bring them here, we use a privacy-focused visitor
         counter that sets no cookies, keeps no profile of you and counts page views in aggregate
-        (it also reads the campaign name in a link's address, if there is one). It is not used to
-        identify you.
+        (it also reads the campaign name in a link's address, if there is one). It also counts a
+        few steps, such as a collage being started or an order being completed, as plain totals
+        with no personal details attached. It is not used to identify you.
       </p>
 
       <h2>6. Data Security</h2>

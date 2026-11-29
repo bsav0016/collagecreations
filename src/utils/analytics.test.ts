@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { analyticsScript, installAnalytics } from "./analytics";
+import { describe, expect, it, vi } from "vitest";
+import { analyticsScript, installAnalytics, trackEvent } from "./analytics";
 
 describe("analyticsScript", () => {
     it("is off without a provider and site id", () => {
@@ -51,5 +51,24 @@ describe("installAnalytics", () => {
         document.head.innerHTML = "";
         expect(installAnalytics({})).toBe(false);
         expect(document.head.querySelectorAll("script")).toHaveLength(0);
+    });
+});
+
+describe("trackEvent", () => {
+    it("sends the event to Umami and Plausible when they are on the page", () => {
+        const track = vi.fn();
+        const plausible = vi.fn();
+        trackEvent("payment_done", { quantity: 2 }, { umami: { track }, plausible });
+        expect(track).toHaveBeenCalledWith("payment_done", { quantity: 2 });
+        expect(plausible).toHaveBeenCalledWith("payment_done", { props: { quantity: 2 } });
+    });
+
+    it("does nothing when no counter is installed", () => {
+        expect(() => trackEvent("collage_build_started", undefined, {})).not.toThrow();
+    });
+
+    it("never throws when the counter does", () => {
+        const track = vi.fn(() => { throw new Error("blocked"); });
+        expect(() => trackEvent("collage_build_failed", undefined, { umami: { track } })).not.toThrow();
     });
 });

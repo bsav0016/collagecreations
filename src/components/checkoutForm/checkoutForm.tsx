@@ -6,6 +6,7 @@ import GeneralButton from "../generalButton/generalButton";
 import PaymentService from "../../services/PaymentService";
 import { toastRef } from "../../context/toastContext/toastContext";
 import LoadingDots from "../loadingDots";
+import { trackEvent } from "../../utils/analytics";
 import type { OrderType } from "../../api/types";
 
 interface CheckoutFormData {
@@ -47,12 +48,14 @@ function CheckoutForm({ formValid, formData, type, tempImageId, setLoading }: Ch
             return;
         }
 
+        trackEvent("payment_started");
         const { error, paymentMethod } = await stripe.createPaymentMethod({
             type: "card",
             card: cardElement,
         });
 
         if (error) {
+            trackEvent("payment_failed");
             setProcessing(false);
             setLoading(false);
             toastRef.current?.("Error processing payment: " + error.message);
@@ -84,11 +87,13 @@ function CheckoutForm({ formValid, formData, type, tempImageId, setLoading }: Ch
                 );
             }
 
+            trackEvent("payment_done");
             setLoading(false);
             navigate("/confirmation/", {
                 state: { id: response.id, email: formData.email, token: response.token },
             });
         } catch (err) {
+            trackEvent("payment_failed");
             const errorMessage = err instanceof Error ? err.message : "An error occurred";
             toastRef.current?.(errorMessage);
             setLoading(false);

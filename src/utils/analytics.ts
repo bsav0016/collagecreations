@@ -51,3 +51,27 @@ export function installAnalytics(config: AnalyticsConfig, doc: Document = docume
     doc.head.appendChild(element);
     return true;
 }
+
+/** The few funnel steps we count. Only these names are ever sent; no personal details go with them. */
+export type AnalyticsEvent =
+    | 'collage_build_started'
+    | 'collage_build_done'
+    | 'collage_build_failed'
+    | 'payment_started'
+    | 'payment_done'
+    | 'payment_failed';
+
+type EventWindow = {
+    umami?: { track?: (name: string, data?: Record<string, string | number | boolean>) => void };
+    plausible?: (name: string, options?: { props?: Record<string, string | number | boolean> }) => void;
+};
+
+/** Counts one funnel step. Does nothing when analytics is not installed (local runs, tests, ad blockers) and never throws. */
+export function trackEvent(name: AnalyticsEvent, data?: Record<string, string | number | boolean>, win: EventWindow = window as unknown as EventWindow): void {
+    try {
+        win.umami?.track?.(name, data);
+        win.plausible?.(name, data ? { props: data } : undefined);
+    } catch {
+        // counting must never break the site
+    }
+}

@@ -9,6 +9,7 @@ import { useAuth } from "../../../../../context/authContext";
 import { useCustomerAuth } from "../../../../../context/customerAuthContext";
 import { claimCollage } from "../../../../../services/customerAuthService";
 import { toastRef } from "../../../../../context/toastContext/toastContext";
+import { trackEvent } from "../../../../../utils/analytics";
 import { friendlyErrorMessage, waitPhrase } from "../../../../../lib/requestRefused";
 
 interface CreateCollageStepProps {
@@ -44,7 +45,13 @@ export function CreateCollageStep({
     const { customerToken } = useCustomerAuth();
 
 
+    // Staff test builds are not visitors, so they are not counted.
+    const track = (name: Parameters<typeof trackEvent>[0]) => {
+        if (!isAdmin) trackEvent(name);
+    };
+
     const clickedCreateCollage = async () => {
+        track("collage_build_started");
         try {
             setShowLoading(true);
             setLoadingMessage("Creating your collage. This may take a minute...");
@@ -67,6 +74,7 @@ export function CreateCollageStep({
                 },
             );
 
+            track("collage_build_done");
             setTemporaryImageId(collageData.temporaryImageId);
             setWatermarkCollage(collageData.watermarkCollage);
             setBaseCost(collageData.baseCost);
@@ -86,6 +94,7 @@ export function CreateCollageStep({
             const navigationUrlExt = isAdmin ? '/admin/admin-preview/' : '/preview/'
             navigate(navigationUrlExt, {state: { isAdmin: isAdmin }});
         } catch (error) {
+            track("collage_build_failed");
             toastRef.current?.(friendlyErrorMessage(error, "We could not create your collage. Please try again."));
             console.error(error);
         } finally {
