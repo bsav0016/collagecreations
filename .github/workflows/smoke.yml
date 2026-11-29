@@ -3,11 +3,13 @@ name: Smoke check (live site)
 # A narrow, read-only look at the LIVE site (e2e/smoke/production.smoke.ts): the API is healthy, the storefront loads, and
 # the order wizard works up to the end of the crop step. It never builds a collage, places an order, pays or signs in.
 # Not a required check and never part of a deploy: a red run here is a reason to look at the site, not a blocked merge.
-# It runs after GitHub Pages has published a new storefront, once a day, and on demand. (The backend repository runs the
+# It runs shortly after the storefront deploy workflow succeeds (GitHub Pages publishes about a minute later, so it waits),
+# once a day, and on demand. It cannot key off the built-in "pages build and deployment" run: GitHub never started this
+# workflow from it. (The backend repository runs the
 # same check after each of its own deploys.)
 on:
   workflow_run:
-    workflows: ['pages build and deployment']
+    workflows: ['Deploy frontend']
     types: [completed]
   schedule:
     - cron: '41 8 * * *'
@@ -22,11 +24,14 @@ concurrency:
 
 jobs:
   smoke:
-    # After a Pages publish, only when it worked.
+    # After a storefront deploy, only when it worked.
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Wait for GitHub Pages to publish the new build
+        if: github.event_name == 'workflow_run'
+        run: sleep 150
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
