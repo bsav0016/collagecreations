@@ -37,7 +37,7 @@ To run one by hand with options: Actions, End-to-end, Run workflow. `storefront_
 
 `smoke/production.smoke.ts` is a different thing: a narrow, read-only look at the **live** site, run after a deploy (`npm run smoke`; `SMOKE_URL` and `SMOKE_API_URL` point it elsewhere). It checks that the API is healthy (and, when `EXPECT_RELEASE_SHA` is set, that it runs the commit that was just deployed), that the storefront loads without script errors, and that the order wizard works through choosing a symbol (one cheap preview request that stores nothing) and through adding photos and cropping them (all in the browser). It stops before **Create Collage**: it never builds a collage (that queues work for the single worker and stores images), places an order, pays or signs in. The headless browser is recognised as a bot, so the visitor counter ignores it. If the API answers the preview with a 429 (a runner shares its address with others), the test is skipped as inconclusive instead of failing.
 
-It runs from `.github/workflows/smoke.yml` here (after GitHub Pages publishes a new storefront, once a day at 08:41 UTC, and on demand) and from the backend repository after each backend deploy. Neither is a required check and neither is part of a deploy.
+It runs from `.github/workflows/smoke.yml` here (shortly after the storefront deploy succeeds, once a day at 08:41 UTC, and on demand) and from the backend repository after each backend deploy. Neither is a required check and neither is part of a deploy.
 
 ## Running them
 
