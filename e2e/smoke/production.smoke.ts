@@ -9,7 +9,8 @@ import { tileFiles } from '../helpers/images';
 //   - the order wizard works through choosing a symbol and its grid preview (one cheap request, nothing stored) and
 //     through adding photos and cropping them, which happens entirely in the browser.
 // It never presses Create Collage (that queues work for the single worker and stores images), never places an order,
-// never pays and never signs in. The headless browser is recognised as a bot, so the visitor counter ignores it.
+// never pays and never signs in. It also switches the visitor counter off for itself (Umami's own `umami.disabled` flag),
+// because Playwright's Chrome profile does not look like a bot and its visits were being counted as real visitors.
 const API = process.env.SMOKE_API_URL || 'https://api.collagecreations.org';
 
 test('the API is healthy and runs the commit that was just deployed', async ({ request }) => {
@@ -30,6 +31,11 @@ test('the storefront loads and a customer can get through the wizard to the end 
   const pageErrors: string[] = [];
   const serverErrors: string[] = [];
   let throttled = false;
+  const counted: string[] = [];
+  page.on('request', (request) => {
+    if (/umami\.is\/api\/send/.test(request.url())) counted.push(request.url());
+  });
+  await page.addInitScript(() => window.localStorage.setItem('umami.disabled', '1'));
   page.on('pageerror', (error) => pageErrors.push(error.message));
   page.on('response', (response) => {
     if (!response.url().startsWith(API)) return;
@@ -54,4 +60,6 @@ test('the storefront loads and a customer can get through the wizard to the end 
 
   expect(serverErrors).toEqual([]);
   expect(pageErrors).toEqual([]);
+  // Nothing was sent to the visitor counter: this check is not a visitor.
+  expect(counted).toEqual([]);
 });
