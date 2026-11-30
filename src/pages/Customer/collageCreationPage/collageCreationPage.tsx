@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { CollageCreationStep } from "./enums/collageCreationStep";
 import { ProgressStepper } from "./steps/progressStepper/progressStepper";
 import NavBar from "../../../layout/navBars/navBar";
+import { ChristmasBanner } from "../../../components/christmasBanner/christmasBanner";
 import LoadingScreen from "../../../components/loadingScreen/loadingScreen";
 import { SelectTypeStep } from "./steps/selectTypeStep/selectTypeStep";
 import { SelectOutputSizeStep } from "./steps/selectOutputSize/selectOutputSize";
@@ -234,6 +235,7 @@ export function CollageCreation({ isAdmin = false }: CollageCreationPageProps) {
       ) : (
         <div>
           {isAdmin ? <AdminNavBar /> : <NavBar />}
+          {!isAdmin && <ChristmasBanner />}
           <ProgressStepper currentStep={currentStep} type={type} onNavigate={goToNextStep} />
           <div className="text-center py-5">
             {title && (
