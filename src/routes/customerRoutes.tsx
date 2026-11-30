@@ -20,6 +20,8 @@ import MyOrders from '../pages/Customer/myOrders/myOrders';
 import TermsOfService from '../pages/Customer/legal/termsOfService';
 import PrivacyPolicy from '../pages/Customer/legal/privacyPolicy';
 import RefundPolicy from '../pages/Customer/legal/refundPolicy';
+import { GiftsHubPage, OccasionPage } from '../pages/Customer/gifts/giftPage';
+import { OCCASIONS } from '../pages/Customer/gifts/occasions';
 
 const CustomerRoutes: React.FC = () => (
   <Routes>
@@ -36,6 +38,10 @@ const CustomerRoutes: React.FC = () => (
     <Route path="download" element={<Download />} />
     <Route path="regular-image-order" element={<RegularImageOrder />} />
     <Route path="tips" element={<Tips />} />
+    <Route path="gifts" element={<GiftsHubPage />} />
+    {OCCASIONS.map((occasion) => (
+      <Route key={occasion.path} path={occasion.path} element={<OccasionPage occasion={occasion} />} />
+    ))}
     <Route path="settings" element={<Settings />} />
     <Route path="download-access/:token" element={<DownloadAccess />} />
     <Route path="saved-collage/:id" element={<SavedCollage />} />

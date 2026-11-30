@@ -44,6 +44,7 @@ function NavBar() {
 
   const navLinks = [
     { label: "Home", path: "/" },
+    { label: "Gift Ideas", path: "/gifts" },
     { label: "Helpful Tips", path: "/tips" },
     { label: "Support", path: "/support" },
     { label: "Settings", path: "/settings" },
@@ -76,6 +77,15 @@ function NavBar() {
                 className={cn(isActive("/") && activeClass)}
               >
                 Home
+              </MenubarTrigger>
+            </MenubarMenu>
+
+            <MenubarMenu>
+              <MenubarTrigger
+                onClick={() => handleNavigation("/gifts")}
+                className={cn(isActive("/gifts") && activeClass)}
+              >
+                Gift Ideas
               </MenubarTrigger>
             </MenubarMenu>
 

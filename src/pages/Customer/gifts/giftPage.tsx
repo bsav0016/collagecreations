@@ -1,0 +1,127 @@
+import React from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
+import NavBar from "../../../layout/navBars/navBar";
+import Footer from "../../../layout/footer/footer";
+import GeneralButton from "../../../components/generalButton/generalButton";
+import textCollage from "../../../assets/exampleTextCollage.png";
+import { CollageCreationStep } from "../collageCreationPage/enums/collageCreationStep";
+import { SITE_URL } from "../../../utils/seo";
+import { GIFTS_HUB, OCCASIONS, type Occasion } from "./occasions";
+import { PRINT_ORDER_BY } from "./deadline";
+
+const STEPS = [
+    "Choose a shape: a photo, a word or a symbol.",
+    "Upload your photos. We arrange them for you.",
+    "Look at the preview, then choose a print or an instant download.",
+];
+
+function useStartCreating() {
+    const navigate = useNavigate();
+    return () => navigate(`/collage/${CollageCreationStep.SelectTypeStep}`);
+}
+
+function Head({ path, title, description }: { path: string; title: string; description: string }) {
+    const url = `${SITE_URL}/${path}/`;
+    return (
+        <Helmet>
+            <title>{title}</title>
+            <meta name="description" content={description} />
+            <link rel="canonical" href={url} />
+            <meta property="og:title" content={title} />
+            <meta property="og:description" content={description} />
+            <meta property="og:url" content={url} />
+            <meta property="og:type" content="website" />
+        </Helmet>
+    );
+}
+
+function Steps() {
+    return (
+        <ol className="mx-auto mt-4 max-w-xl list-decimal space-y-2 pl-6 text-left text-lg">
+            {STEPS.map((step) => (
+                <li key={step}>{step}</li>
+            ))}
+        </ol>
+    );
+}
+
+/** Shown on the Christmas page: a download is the one thing that always arrives in time. */
+function DeliveryNote() {
+    return (
+        <p className="mx-auto mt-6 max-w-xl rounded-md border border-border bg-muted/40 p-4 text-left">
+            <strong>Running out of time?</strong> A download is ready as soon as you pay, so you can print it locally or send it by email.
+            {PRINT_ORDER_BY && <> For a printed collage, order by <strong>{PRINT_ORDER_BY}</strong>.</>}
+        </p>
+    );
+}
+
+export function OccasionPage({ occasion }: { occasion: Occasion }): React.ReactElement {
+    const start = useStartCreating();
+    return (
+        <div>
+            <Head path={occasion.path} title={occasion.title} description={occasion.description} />
+            <NavBar />
+            <main className="px-4 py-8 text-center">
+                <h1 className="mx-auto max-w-3xl text-4xl font-bold">{occasion.heading}</h1>
+                <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">{occasion.intro}</p>
+                <div className="mt-6 flex justify-center">
+                    <GeneralButton text="Start your collage" onClick={start} variant="primary" size="lg" fullWidth={false} />
+                </div>
+                <img src={textCollage} alt="A word made of many small photos" className="mx-auto mt-8 w-full max-w-xl rounded-md" />
+
+                <h2 className="mt-10 text-2xl font-bold">Ideas</h2>
+                <ul className="mx-auto mt-4 grid max-w-4xl gap-4 text-left md:grid-cols-2">
+                    {occasion.ideas.map((idea) => (
+                        <li key={idea.title} className="rounded-md border border-border p-4">
+                            <h3 className="font-semibold">{idea.title}</h3>
+                            <p className="mt-1 text-muted-foreground">{idea.text}</p>
+                        </li>
+                    ))}
+                </ul>
+
+                {occasion.path === "gifts/christmas" && <DeliveryNote />}
+
+                <h2 className="mt-10 text-2xl font-bold">How it works</h2>
+                <Steps />
+                <p className="mx-auto mt-6 max-w-xl text-muted-foreground">{occasion.tip}</p>
+
+                <div className="mt-8 flex justify-center">
+                    <GeneralButton text="Start your collage" onClick={start} variant="primary" size="lg" fullWidth={false} />
+                </div>
+                <p className="mt-8 text-sm text-muted-foreground">
+                    More ideas: <Link to="/gifts" className="underline">all gift ideas</Link> or <Link to="/tips" className="underline">tips for a better collage</Link>.
+                </p>
+            </main>
+            <Footer />
+        </div>
+    );
+}
+
+export function GiftsHubPage(): React.ReactElement {
+    return (
+        <div>
+            <Head path={GIFTS_HUB.path} title={GIFTS_HUB.title} description={GIFTS_HUB.description} />
+            <NavBar />
+            <main className="px-4 py-8 text-center">
+                <h1 className="mx-auto max-w-3xl text-4xl font-bold">Gifts made from your own photos</h1>
+                <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
+                    A name, a word or a symbol, filled with hundreds of your pictures. Pick the occasion for ideas.
+                </p>
+                <ul className="mx-auto mt-8 grid max-w-3xl gap-4 text-left md:grid-cols-2">
+                    {OCCASIONS.map((occasion) => (
+                        <li key={occasion.path}>
+                            <Link to={`/${occasion.path}`} className="block rounded-md border border-border p-4 hover:border-primary/50">
+                                <h2 className="text-xl font-semibold">{occasion.name}</h2>
+                                <p className="mt-1 text-muted-foreground">{occasion.heading}</p>
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+                <h2 className="mt-10 text-2xl font-bold">How it works</h2>
+                <Steps />
+            </main>
+            <Footer />
+        </div>
+    );
+}
