@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { createHeartCollagePreview } from '../helpers/wizard';
 import { tileFiles } from '../helpers/images';
 import { CARD_DECLINED, CARD_OK, customer, enterCard, fillDownloadFormAndGoToBilling, explainingPayments, watchPayments } from '../helpers/checkout';
@@ -46,5 +46,43 @@ test.describe('checkout', () => {
     await expect(page).not.toHaveURL(/\/confirmation\//);
     // Still on the billing form, ready to try another card.
     await expect(page.getByRole('button', { name: 'Complete Order' })).toBeVisible();
+  });
+
+  // The backend seeds a half-price code, E2E50 (`seed_e2e_data`).
+  const money = async (page: Page, label: string) => {
+    const text = await page.getByText(new RegExp(`^${label}:`)).locator('xpath=following-sibling::div//strong').innerText();
+    return Math.round(Number(text.replace(/[^0-9.]/g, '')) * 100);
+  };
+
+  test('a discount code halves the total, a wrong code is refused, and the discounted order goes through', async ({ page }) => {
+    const payments = watchPayments(page);
+    await createHeartCollagePreview(page, tileFiles(5));
+    await page.getByRole('button', { name: /^Download/ }).click();
+    await fillDownloadFormAndGoToBilling(page);
+    const fullTotal = await money(page, 'Total Cost');
+    expect(fullTotal).toBeGreaterThan(0);
+
+    // A code the shop does not have: the page says so and the total stays as it was.
+    const dialogs: string[] = [];
+    page.on('dialog', (dialog) => { dialogs.push(dialog.message()); void dialog.accept(); });
+    await page.getByPlaceholder('Discount Code').fill('NOT-A-CODE');
+    await page.getByRole('button', { name: 'Apply Discount' }).click();
+    await expect.poll(() => dialogs).toEqual(['Could not apply discount']);
+    expect(await money(page, 'Total Cost')).toBe(fullTotal);
+    await expect(page.getByText(/Discount (/)).toHaveCount(0);
+
+    // The real code: half comes off the download and the tax, and the discount line shows.
+    await page.getByPlaceholder('Discount Code').fill('E2E50');
+    await page.getByRole('button', { name: 'Apply Discount' }).click();
+    await expect(page.getByText(/Discount (50%)/)).toBeVisible();
+    const halfTotal = await money(page, 'Total Cost');
+    expect(Math.abs(halfTotal - fullTotal / 2)).toBeLessThanOrEqual(1); // a cent of rounding at most
+    expect(dialogs).toHaveLength(1);
+
+    // And the discounted order is accepted by the server and by Stripe.
+    await enterCard(page, CARD_OK);
+    await page.getByRole('button', { name: 'Complete Order' }).click();
+    await explainingPayments(payments, () => expect(page).toHaveURL(//confirmation//, { timeout: 90_000 }));
+    await expect(page.getByText('Your order has been placed!')).toBeVisible();
   });
 });

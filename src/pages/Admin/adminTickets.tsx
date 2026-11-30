@@ -34,10 +34,12 @@ function AdminTickets({ customOrder }: AdminTicketsProps): React.ReactElement {
   
   useEffect(() => {
     const fetchTickets = async (): Promise<void> => {
-      setLoading(true);
+      // Not signed in: go to the login page without asking the server for anything it would refuse.
       if (!userToken) {
         navigate('/admin/login');
+        return;
       }
+      setLoading(true);
       try {
         const retrievedTickets = await TicketService.getTickets(userToken);
 
