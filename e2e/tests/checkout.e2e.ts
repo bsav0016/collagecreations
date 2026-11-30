@@ -69,12 +69,12 @@ test.describe('checkout', () => {
     await page.getByRole('button', { name: 'Apply Discount' }).click();
     await expect.poll(() => dialogs).toEqual(['Could not apply discount']);
     expect(await money(page, 'Total Cost')).toBe(fullTotal);
-    await expect(page.getByText(/Discount (/)).toHaveCount(0);
+    await expect(page.getByText(/Discount \(/)).toHaveCount(0);
 
     // The real code: half comes off the download and the tax, and the discount line shows.
     await page.getByPlaceholder('Discount Code').fill('E2E50');
     await page.getByRole('button', { name: 'Apply Discount' }).click();
-    await expect(page.getByText(/Discount (50%)/)).toBeVisible();
+    await expect(page.getByText(/Discount \(50%\)/)).toBeVisible();
     const halfTotal = await money(page, 'Total Cost');
     expect(Math.abs(halfTotal - fullTotal / 2)).toBeLessThanOrEqual(1); // a cent of rounding at most
     expect(dialogs).toHaveLength(1);
@@ -82,7 +82,7 @@ test.describe('checkout', () => {
     // And the discounted order is accepted by the server and by Stripe.
     await enterCard(page, CARD_OK);
     await page.getByRole('button', { name: 'Complete Order' }).click();
-    await explainingPayments(payments, () => expect(page).toHaveURL(//confirmation//, { timeout: 90_000 }));
+    await explainingPayments(payments, () => expect(page).toHaveURL(/\/confirmation\//, { timeout: 90_000 }));
     await expect(page.getByText('Your order has been placed!')).toBeVisible();
   });
 });
