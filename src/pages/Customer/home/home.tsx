@@ -2,6 +2,7 @@ import imageCollage from "../../../assets/exampleImageCollage.png";
 import textCollage from "../../../assets/exampleTextCollage.png";
 import symbolCollage from "../../../assets/exampleSymbolCollage.png";
 import NavBar from "../../../layout/navBars/navBar";
+import { ChristmasBanner } from "../../../components/christmasBanner/christmasBanner";
 import Footer from "../../../layout/footer/footer";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
@@ -125,6 +126,7 @@ function Home() {
 
       <div>
         <NavBar />
+        <ChristmasBanner />
         <main className="flex-col items-center justify-center">
           {/* Hero */}
           <section className="relative bg-muted/40 pt-10 pb-20 md:pt-16 md:pb-28">
