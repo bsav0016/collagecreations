@@ -6,6 +6,8 @@
 // with its own title, description and canonical address. The app still boots from the same bundle and the router shows
 // the page, exactly as before.
 
+import { GIFTS_HUB, OCCASIONS } from '../pages/Customer/gifts/occasions';
+
 export const SITE_URL = 'https://collagecreations.org';
 
 export interface PublicRoute {
@@ -28,6 +30,9 @@ export const PUBLIC_ROUTES: PublicRoute[] = [
         title: 'Photo Mosaic Tips: Image, Text and Symbol Collages | Collage Creations',
         description: 'Helpful tips for creating image-based, text-based and symbol-based photo mosaics and getting the best result from your pictures.',
     },
+    // Gift ideas by occasion (src/pages/Customer/gifts): the pages people can find by searching for what to give.
+    { path: GIFTS_HUB.path, title: GIFTS_HUB.title, description: GIFTS_HUB.description },
+    ...OCCASIONS.map(({ path, title, description }) => ({ path, title, description })),
     {
         path: 'support',
         title: 'Support | Collage Creations',
