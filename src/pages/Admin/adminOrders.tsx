@@ -36,10 +36,12 @@ function AdminOrders(): React.ReactElement {
 
   useEffect(() => {
     const fetchOrders = async (): Promise<void> => {
-      setLoadingOrders(true);
+      // Not signed in: go to the login page without asking the server for anything it would refuse.
       if (!userToken) {
         navigate('/admin/login');
+        return;
       }
+      setLoadingOrders(true);
       try {
         const retreivedOrders = await OrderService.getOrders(userToken);
 
