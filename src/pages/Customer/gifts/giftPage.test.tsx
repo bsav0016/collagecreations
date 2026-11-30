@@ -7,7 +7,8 @@ import { GIFTS_HUB, OCCASIONS } from "./occasions";
 import { PUBLIC_ROUTES } from "../../../utils/seo";
 
 vi.mock("../../../layout/navBars/navBar", () => ({ default: () => <nav /> }));
-vi.mock("./deadline", () => ({ PRINT_ORDER_BY: null as string | null }));
+const deadline = vi.hoisted(() => ({ value: null as string | null }));
+vi.mock("./deadline", () => ({ get PRINT_ORDER_BY() { return deadline.value; } }));
 
 const open = (page: React.ReactElement) =>
     render(
@@ -63,9 +64,17 @@ describe("an occasion page", () => {
     });
 
     it("tells Christmas visitors a download is instant, and promises no print date until one is set", () => {
+        deadline.value = null;
         open(<OccasionPage occasion={christmas} />);
         expect(screen.getByText(/Running out of time/)).toBeTruthy();
         expect(screen.queryByText(/order by/i)).toBeNull();
+    });
+
+    it("gives the last day to order a print once one is set", () => {
+        deadline.value = "December 15";
+        open(<OccasionPage occasion={christmas} />);
+        expect(screen.getByText("December 15")).toBeTruthy();
+        expect(screen.getByText(/For a printed collage, order by/)).toBeTruthy();
     });
 
     it("has no delivery note on other occasions", () => {
