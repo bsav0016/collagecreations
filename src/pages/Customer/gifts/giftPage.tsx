@@ -8,7 +8,13 @@ import textCollage from "../../../assets/exampleTextCollage.png";
 import { CollageCreationStep } from "../collageCreationPage/enums/collageCreationStep";
 import { SITE_URL } from "../../../utils/seo";
 import { GIFTS_HUB, OCCASIONS, type Occasion } from "./occasions";
-import { PRINT_ORDER_BY } from "./deadline";
+import { PRINT_ORDER_BY, VALENTINES_PRINT_ORDER_BY } from "./deadline";
+
+// Occasions with a deadline note, and the last print day for each (null: promise nothing about printing).
+const PRINT_BY = (path: string): string | null | undefined => ({
+    "gifts/christmas": PRINT_ORDER_BY,
+    "gifts/valentines": VALENTINES_PRINT_ORDER_BY,
+} as Record<string, string | null>)[path];
 
 const STEPS = [
     "Choose a shape: a photo, a word or a symbol.",
@@ -47,11 +53,11 @@ function Steps() {
 }
 
 /** Shown on the Christmas page: a download is the one thing that always arrives in time. */
-function DeliveryNote() {
+function DeliveryNote({ printBy }: { printBy: string | null }) {
     return (
         <p className="mx-auto mt-6 max-w-xl rounded-md border border-border bg-muted/40 p-4 text-left">
             <strong>Running out of time?</strong> A download is ready as soon as you pay, so you can print it locally or send it by email.
-            {PRINT_ORDER_BY && <> For a printed collage, order by <strong>{PRINT_ORDER_BY}</strong>.</>}
+            {printBy && <> For a printed collage, order by <strong>{printBy}</strong>.</>}
         </p>
     );
 }
@@ -80,7 +86,7 @@ export function OccasionPage({ occasion }: { occasion: Occasion }): React.ReactE
                     ))}
                 </ul>
 
-                {occasion.path === "gifts/christmas" && <DeliveryNote />}
+                {PRINT_BY(occasion.path) !== undefined && <DeliveryNote printBy={PRINT_BY(occasion.path) ?? null} />}
 
                 <h2 className="mt-10 text-2xl font-bold">How it works</h2>
                 <Steps />

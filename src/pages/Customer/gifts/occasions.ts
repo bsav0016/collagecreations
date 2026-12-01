@@ -37,6 +37,23 @@ export const OCCASIONS: Occasion[] = [
         tip: 'Gather the photos first. A mix of close-ups and group shots looks best, and every photo you add makes the finished collage richer.',
     },
     {
+        path: 'gifts/valentines',
+        name: "Valentine's Day",
+        title: "Valentine's Day Photo Collage Gift, Made of Your Photos",
+        description:
+            "A Valentine's Day gift made of your own photos: a heart, a word like Love or Mine, or your names, built from hundreds of pictures of the two of you. Print or download.",
+        heading: "A Valentine's gift made of the two of you",
+        intro:
+            "Skip the generic card. Pick a heart or a word, add the photos of your time together, and we arrange them into one high-resolution collage. Zoom in and every photo is still there.",
+        ideas: [
+            { title: 'A heart', text: 'A heart filled with photos from your first date to this February.' },
+            { title: 'One word', text: 'Love, Mine, Us or a pet name: one word made of hundreds of pictures.' },
+            { title: 'Your names', text: 'Both names in one picture, built from your photos together.' },
+            { title: 'Photos from both of you', text: 'Each of you adds your favorite photos of the other, and the collage holds both sides.' },
+        ],
+        tip: 'Pick photos from across your time together, not only the best ones. The silly, ordinary pictures are the ones they will look for.',
+    },
+    {
         path: 'gifts/anniversary',
         name: 'Anniversary',
         title: 'Anniversary Photo Collage Gift, Made of Your Photos',
@@ -109,5 +126,5 @@ export const GIFTS_HUB = {
     path: 'gifts',
     title: 'Photo Collage Gift Ideas for Every Occasion | Collage Creations',
     description:
-        'Gift ideas made from your own photos: Christmas, anniversaries, weddings, graduations and in memory. Turn hundreds of pictures into one collage of a word, name or symbol.',
+        "Gift ideas made from your own photos: Christmas, Valentine's Day, anniversaries, weddings and graduations. Turn hundreds of pictures into one collage of a word or symbol.",
 };
