@@ -18,6 +18,12 @@ describe('renderRouteHtml', () => {
         expect(html.match(/rel="canonical"/g)).toHaveLength(1);
     });
 
+    it('keeps the Pinterest site-verification tag on every page (removing it un-claims the website)', () => {
+        for (const route of PUBLIC_ROUTES) {
+            expect(renderRouteHtml(template, route)).toMatch(/<meta name="p:domain_verify" content="[0-9a-f]{32}"/);
+        }
+    });
+
     it('keeps the app: the bundle script and the root element are untouched', () => {
         const html = renderRouteHtml(template, tips);
         expect(html).toContain('<div id="root"></div>');
