@@ -2,7 +2,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { GiftsHubPage, OccasionPage } from "./giftPage";
+import { EXAMPLE_IMAGES, GiftsHubPage, OccasionPage } from "./giftPage";
 import { GIFTS_HUB, OCCASIONS } from "./occasions";
 import { PUBLIC_ROUTES } from "../../../utils/seo";
 
@@ -55,6 +55,17 @@ describe("the gift occasions", () => {
         }
     });
 
+    it("show a picture that fits them: every page has a real example, and no picture is on more than three pages", () => {
+        const count = new Map<string, number>();
+        for (const o of OCCASIONS) {
+            expect(EXAMPLE_IMAGES[o.example]?.src).toBeTruthy();
+            count.set(o.example, (count.get(o.example) ?? 0) + 1);
+        }
+        expect(Math.max(...count.values())).toBeLessThanOrEqual(3);
+        expect(count.size).toBeGreaterThanOrEqual(7);
+        expect(new Set(OCCASIONS.map((o) => EXAMPLE_IMAGES[o.example].src)).size).toBe(count.size);
+    });
+
     it("only promise symbols the product has (Heart, Flower, Paw, Rings)", () => {
         const text = JSON.stringify(OCCASIONS).toLowerCase();
         expect(text).not.toMatch(/\bcross\b|\bstar\b|\bdove\b/);
@@ -62,6 +73,13 @@ describe("the gift occasions", () => {
 });
 
 describe("an occasion page", () => {
+    it("shows its own example picture with matching alt text", () => {
+        open(<OccasionPage occasion={valentines} />);
+        const img = screen.getByAltText(EXAMPLE_IMAGES[valentines.example].alt) as HTMLImageElement;
+        expect(img.getAttribute("src")).toBe(EXAMPLE_IMAGES["heart-red"].src);
+        expect(screen.queryByAltText("A word made of many small photos")).toBeNull();
+    });
+
     it("shows the heading, the ideas and a start button that opens the wizard", async () => {
         open(<OccasionPage occasion={memorial} />);
         expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(memorial.heading);

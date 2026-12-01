@@ -2,6 +2,9 @@
 // list. Keep the claims to what the product really does: a collage is made of the customer's own photos and can take the
 // shape of a photo (black and white), a word (colour or black and white) or a symbol; it comes as a download or a print.
 
+/** Which example picture a page shows (src/assets/examples/<name>.webp, chosen in giftPage.tsx; kept as a name so this file never imports an image). */
+export type ExampleName = 'merry-christmas' | 'heart-red' | 'heart' | 'forever' | 'proud' | 'love' | 'gift' | 'joy' | 'us';
+
 export interface Occasion {
     /** The path without slashes: "gifts/christmas". */
     path: string;
@@ -11,6 +14,7 @@ export interface Occasion {
     title: string;
     /** Search description, 170 characters at most. */
     description: string;
+    example: ExampleName;
     heading: string;
     intro: string;
     ideas: { title: string; text: string }[];
@@ -21,6 +25,7 @@ export interface Occasion {
 export const OCCASIONS: Occasion[] = [
     {
         path: 'gifts/christmas',
+        example: 'merry-christmas',
         name: 'Christmas',
         title: 'Custom Photo Collage Christmas Gift | Collage Creations',
         description:
@@ -38,6 +43,7 @@ export const OCCASIONS: Occasion[] = [
     },
     {
         path: 'gifts/valentines',
+        example: 'heart-red',
         name: "Valentine's Day",
         title: "Valentine's Day Photo Collage Gift, Made of Your Photos",
         description:
@@ -55,6 +61,7 @@ export const OCCASIONS: Occasion[] = [
     },
     {
         path: 'gifts/anniversary',
+        example: 'forever',
         name: 'Anniversary',
         title: 'Anniversary Photo Collage Gift, Made of Your Photos',
         description:
@@ -71,6 +78,7 @@ export const OCCASIONS: Occasion[] = [
     },
     {
         path: 'gifts/wedding',
+        example: 'heart',
         name: 'Wedding',
         title: 'Wedding Photo Collage Gift and Guest Book Art',
         description:
@@ -87,6 +95,7 @@ export const OCCASIONS: Occasion[] = [
     },
     {
         path: 'gifts/graduation',
+        example: 'proud',
         name: 'Graduation',
         title: 'Graduation Gift: A Collage Made of Their Photos',
         description:
@@ -103,6 +112,7 @@ export const OCCASIONS: Occasion[] = [
     },
     {
         path: 'gifts/memorial',
+        example: 'heart',
         name: 'In memory',
         title: 'Memorial Photo Collage: Remember a Loved One in Photos',
         description:
@@ -119,6 +129,7 @@ export const OCCASIONS: Occasion[] = [
     },
     {
         path: 'gifts/for-grandma',
+        example: 'love',
         name: 'For Grandma',
         title: 'Photo Collage Gift for Grandma, Made of Family Photos',
         description:
@@ -136,6 +147,7 @@ export const OCCASIONS: Occasion[] = [
     },
     {
         path: 'gifts/for-grandpa',
+        example: 'proud',
         name: 'For Grandpa',
         title: 'Photo Collage Gift for Grandpa, Made of Family Photos',
         description:
@@ -152,6 +164,7 @@ export const OCCASIONS: Occasion[] = [
     },
     {
         path: 'gifts/for-mom',
+        example: 'love',
         name: 'For Mom',
         title: 'Photo Collage Gift for Mom, Made of Your Photos',
         description:
@@ -169,6 +182,7 @@ export const OCCASIONS: Occasion[] = [
     },
     {
         path: 'gifts/for-dad',
+        example: 'proud',
         name: 'For Dad',
         title: 'Photo Collage Gift for Dad, Made of Your Photos',
         description:
@@ -185,6 +199,7 @@ export const OCCASIONS: Occasion[] = [
     },
     {
         path: 'gifts/for-best-friend',
+        example: 'us',
         name: 'For a best friend',
         title: 'Photo Collage Gift for a Best Friend, Made of Photos',
         description:
@@ -201,6 +216,7 @@ export const OCCASIONS: Occasion[] = [
     },
     {
         path: 'gifts/retirement',
+        example: 'forever',
         name: 'Retirement',
         title: 'Retirement Gift: A Collage Made of Photos From Their Career',
         description:
@@ -218,6 +234,7 @@ export const OCCASIONS: Occasion[] = [
     },
     {
         path: 'gifts/new-baby',
+        example: 'joy',
         name: 'New baby',
         title: 'New Baby Gift: A Name Collage Made of Photos',
         description:
@@ -234,6 +251,7 @@ export const OCCASIONS: Occasion[] = [
     },
     {
         path: 'gifts/pet-memorial',
+        example: 'heart',
         name: 'Pet memorial',
         title: 'Pet Memorial Photo Collage: A Paw Print of Their Photos',
         description:
@@ -250,6 +268,7 @@ export const OCCASIONS: Occasion[] = [
     },
     {
         path: 'gifts/teacher',
+        example: 'gift',
         name: 'Teacher',
         title: 'Teacher Gift: A Collage Made of the Whole Class',
         description:
@@ -266,6 +285,7 @@ export const OCCASIONS: Occasion[] = [
     },
     {
         path: 'gifts/birthday',
+        example: 'joy',
         name: 'Birthday',
         title: 'Birthday Photo Collage Gift, Made of Their Photos',
         description:
