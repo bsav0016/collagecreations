@@ -3,6 +3,7 @@ import textCollage from "../../../assets/exampleTextCollage.png";
 import symbolCollage from "../../../assets/exampleSymbolCollage.png";
 import NavBar from "../../../layout/navBars/navBar";
 import { SeasonBanner } from "../../../components/seasonBanner/seasonBanner";
+import { ExampleStrip } from "../../../components/exampleStrip/exampleStrip";
 import Footer from "../../../layout/footer/footer";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
@@ -225,6 +226,8 @@ function Home() {
               ))}
             </div>
           </section>
+
+          <ExampleStrip />
         </main>
         <Footer />
       </div>
