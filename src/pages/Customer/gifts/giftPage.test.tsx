@@ -7,8 +7,8 @@ import { GIFTS_HUB, OCCASIONS } from "./occasions";
 import { PUBLIC_ROUTES } from "../../../utils/seo";
 
 vi.mock("../../../layout/navBars/navBar", () => ({ default: () => <nav /> }));
-const deadline = vi.hoisted(() => ({ value: null as string | null }));
-vi.mock("./deadline", () => ({ get PRINT_ORDER_BY() { return deadline.value; } }));
+const deadline = vi.hoisted(() => ({ value: null as string | null, valentines: null as string | null }));
+vi.mock("./deadline", () => ({ get PRINT_ORDER_BY() { return deadline.value; }, get VALENTINES_PRINT_ORDER_BY() { return deadline.valentines; } }));
 
 const open = (page: React.ReactElement) =>
     render(
@@ -25,6 +25,7 @@ const open = (page: React.ReactElement) =>
 
 const christmas = OCCASIONS.find((occasion) => occasion.path === "gifts/christmas")!;
 const memorial = OCCASIONS.find((occasion) => occasion.path === "gifts/memorial")!;
+const valentines = OCCASIONS.find((occasion) => occasion.path === "gifts/valentines")!;
 
 describe("the gift occasions", () => {
     it("have unique paths under gifts/ and search text within the limits seo.ts checks", () => {
@@ -75,6 +76,21 @@ describe("an occasion page", () => {
         open(<OccasionPage occasion={christmas} />);
         expect(screen.getByText("December 15")).toBeTruthy();
         expect(screen.getByText(/For a printed collage, order by/)).toBeTruthy();
+    });
+
+    it("tells Valentine's visitors a download is instant, with no print date until one is set", () => {
+        deadline.valentines = null;
+        open(<OccasionPage occasion={valentines} />);
+        expect(screen.getByText(/Running out of time/)).toBeTruthy();
+        expect(screen.queryByText(/order by/i)).toBeNull();
+    });
+
+    it("gives the Valentine's print date once one is set, separately from Christmas", () => {
+        deadline.valentines = "February 5";
+        deadline.value = "December 15";
+        open(<OccasionPage occasion={valentines} />);
+        expect(screen.getByText("February 5")).toBeTruthy();
+        expect(screen.queryByText("December 15")).toBeNull();
     });
 
     it("has no delivery note on other occasions", () => {
