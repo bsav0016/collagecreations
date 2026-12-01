@@ -117,6 +117,169 @@ export const OCCASIONS: Occasion[] = [
         ],
         tip: 'Take your time choosing the photos. If there is a deadline such as a service, order a download so you have it straight away.',
     },
+    {
+        path: 'gifts/for-grandma',
+        name: 'For Grandma',
+        title: 'Photo Collage Gift for Grandma, Made of Family Photos',
+        description:
+            'A gift for grandma made of the family photos she loves: Grandma, Nana or a heart built from hundreds of pictures of the grandchildren. Print or instant download.',
+        heading: 'A gift for Grandma, made of everyone she loves',
+        intro:
+            'Grandmothers keep every school picture and holiday snapshot. Turn the whole family into one collage she can hang where she sees it every day.',
+        ideas: [
+            { title: 'Her name', text: 'Grandma, Nana, Oma or Mimi, spelled out in photos of every grandchild.' },
+            { title: 'A heart of grandchildren', text: 'Each cousin sends a few favorite pictures, and they fill one heart together.' },
+            { title: 'Four generations', text: 'Old family photos and new ones side by side, in one picture.' },
+            { title: 'A flower', text: 'A flower made of photos from the garden, the kitchen table and the holidays.' },
+        ],
+        tip: 'Ask the cousins and aunts for photos, and look for old prints to scan. A mix of old and new is what she will study the longest.',
+    },
+    {
+        path: 'gifts/for-grandpa',
+        name: 'For Grandpa',
+        title: 'Photo Collage Gift for Grandpa, Made of Family Photos',
+        description:
+            'A photo gift for grandpa: Grandpa, Papa or Pop-Pop spelled out in hundreds of pictures of the grandkids, the fishing trips and the family. Print or download.',
+        heading: 'A gift for Grandpa that is more than another sweater',
+        intro:
+            'Grandpa has everything he needs. What he does not have is a picture made of every grandchild. Pick his name and fill it with the family.',
+        ideas: [
+            { title: 'His name', text: 'Grandpa, Papa, Pop or Granddad, made of photos of the grandchildren with him.' },
+            { title: 'A word he says', text: 'A phrase or nickname the kids use for him, built from family photos.' },
+            { title: 'His years', text: 'The year he was born or retired, filled with photos from every decade.' },
+        ],
+        tip: 'Pick photos that include him, then add the ones he took or loves. Prints on the wall suit a grandpa who does not use his phone for pictures.',
+    },
+    {
+        path: 'gifts/for-mom',
+        name: 'For Mom',
+        title: 'Photo Collage Gift for Mom, Made of Your Photos',
+        description:
+            'A gift for mom made of your own photos: Mom or Mama built from hundreds of pictures of the kids, trips and ordinary days. Order a print or an instant download.',
+        heading: 'A gift for Mom that is made of her own life',
+        intro:
+            'She has seen every one of these moments. Put them together as one picture: her name, a word or a heart, made of the photos of the family she raised.',
+        ideas: [
+            { title: 'Mom, in photos', text: 'The word Mom or Mama, filled with pictures from every year you have had her.' },
+            { title: 'A gift from all the kids', text: 'Each sibling adds favorite photos, and one collage goes to her.' },
+            { title: 'A heart', text: 'A heart made of birthdays, holidays and the plain days between them.' },
+            { title: 'A flower', text: 'A flower of photos for a mom who loves her garden.' },
+        ],
+        tip: 'Look for photos she is in, not just photos she took. Moms are often behind the camera, and those pictures are the ones that mean the most.',
+    },
+    {
+        path: 'gifts/for-dad',
+        name: 'For Dad',
+        title: 'Photo Collage Gift for Dad, Made of Your Photos',
+        description:
+            'A gift for dad made of your own photos: Dad, Papa or a word he uses, built from hundreds of pictures of the family. Order a print or an instant download.',
+        heading: 'A gift for the dad who says he does not want anything',
+        intro:
+            'Skip the tie. Choose his name or a word that fits him, and fill it with photos of the family, the trips and the projects he has been part of.',
+        ideas: [
+            { title: 'Dad, in photos', text: 'The word Dad, Papa or Pops, built from pictures of the kids growing up.' },
+            { title: 'His nickname', text: 'The nickname only the family uses, made of the pictures behind it.' },
+            { title: 'A hobby', text: 'A word like Fishing, Golf or Garage, filled with photos of him doing it.' },
+        ],
+        tip: 'Include the candid shots: him asleep on the couch, him at the grill. They are usually the pictures he laughs at first.',
+    },
+    {
+        path: 'gifts/for-best-friend',
+        name: 'For a best friend',
+        title: 'Photo Collage Gift for a Best Friend, Made of Photos',
+        description:
+            'A gift for your best friend made of the photos you share: a word, your names or a heart built from hundreds of pictures from every adventure. Print or download.',
+        heading: 'A gift for the friend who is in all of your photos',
+        intro:
+            'Years of group photos, road trips and bad haircuts, turned into one picture. Pick a word or a name and fill it with the history.',
+        ideas: [
+            { title: 'Your names', text: 'Both names, made of photos of the two of you.' },
+            { title: 'An inside joke', text: 'The word only you two understand, built from the pictures behind it.' },
+            { title: 'A group gift', text: 'Everyone in the friend group adds photos, and one collage goes to the friend who is moving or getting married.' },
+        ],
+        tip: 'Go back as far as your photos go. The embarrassing early ones are the ones that make a friend laugh.',
+    },
+    {
+        path: 'gifts/retirement',
+        name: 'Retirement',
+        title: 'Retirement Gift: A Collage Made of Photos From Their Career',
+        description:
+            'A retirement gift made of photos from a whole career: their name or the word Retired, built from hundreds of pictures of the people they worked with.',
+        heading: 'A retirement gift made of the people they worked with',
+        intro:
+            'Years of colleagues, events and milestones become one picture they can keep. Everyone on the team adds a photo, and the finished collage is the card everyone signs.',
+        ideas: [
+            { title: 'Their name', text: 'Their name, made of photos of the team through the years.' },
+            { title: 'The word Retired', text: 'One word, filled with colleagues, events and the first day on the job.' },
+            { title: 'A team gift', text: 'Everyone sends a photo, and one collage goes to the person leaving.' },
+            { title: 'Family and work together', text: 'Photos from the office next to photos from home, in one picture.' },
+        ],
+        tip: 'Start collecting photos weeks ahead. Ask the team to send one picture each, and a download is ready the moment you pay if the party is close.',
+    },
+    {
+        path: 'gifts/new-baby',
+        name: 'New baby',
+        title: 'New Baby Gift: A Name Collage Made of Photos',
+        description:
+            'A new baby gift made of photos: the baby\'s name, a heart or a word, built from hundreds of pictures of the parents, the family and the first months. Print or download.',
+        heading: 'A new baby gift made of the family that is waiting for them',
+        intro:
+            'Spell the baby\'s name in pictures of the people who love them, or build a nursery picture from the first weeks. Everyone adds a photo and the collage grows.',
+        ideas: [
+            { title: 'The baby\'s name', text: 'The name, made of photos of the parents, grandparents and the pregnancy.' },
+            { title: 'A heart for the nursery', text: 'A heart of the first weeks, ready for the wall.' },
+            { title: 'A gift from the family', text: 'Each relative sends a photo of themselves, so the baby can see who is who.' },
+        ],
+        tip: 'Ask for photos before the baby arrives, then add the first pictures after. A download makes it easy to print once you have all of them.',
+    },
+    {
+        path: 'gifts/pet-memorial',
+        name: 'Pet memorial',
+        title: 'Pet Memorial Photo Collage: A Paw Print of Their Photos',
+        description:
+            'Remember a pet with a collage of their photos: their name or a paw print built from hundreds of pictures from every year they were with you. Print or download.',
+        heading: 'Remember a pet with every picture you took',
+        intro:
+            'You have hundreds of photos of them, and every one is a good day. Turn them into a paw print or their name, as a keepsake for the whole family.',
+        ideas: [
+            { title: 'A paw print', text: 'A paw print filled with photos from puppy or kitten days to the last walk.' },
+            { title: 'Their name', text: 'The name you called across the yard, made of all the places they went.' },
+            { title: 'A family keepsake', text: 'Everyone who loved them adds their photos, and a collage goes to each home.' },
+        ],
+        tip: 'Go through old phones and cloud backups. The photos taken years ago are the ones people forget they have.',
+    },
+    {
+        path: 'gifts/teacher',
+        name: 'Teacher',
+        title: 'Teacher Gift: A Collage Made of the Whole Class',
+        description:
+            'A teacher gift made of photos of the whole class: Thank you, their name or a heart built from pictures from the school year. A keepsake as a print or download.',
+        heading: 'A teacher gift made of the class that loved them',
+        intro:
+            'A card gets thrown out. A picture of the whole class, spelling their name or "Thank you", goes on the wall. Parents each send a photo and the collage does the rest.',
+        ideas: [
+            { title: 'Thank you', text: 'Two words, made of photos of every child in the class.' },
+            { title: 'Their name', text: 'The teacher\'s name, made of class pictures from across the year.' },
+            { title: 'A class gift', text: 'The room parent collects one photo from each family, and the class gives one gift.' },
+        ],
+        tip: 'Ask for photos through the class group chat. A download is ready the moment you pay, which helps with an end-of-year deadline.',
+    },
+    {
+        path: 'gifts/birthday',
+        name: 'Birthday',
+        title: 'Birthday Photo Collage Gift, Made of Their Photos',
+        description:
+            'A birthday gift made of your own photos: their name or age, or a heart, built from hundreds of pictures from every year. Order a print or an instant download.',
+        heading: 'A birthday gift made of every year so far',
+        intro:
+            'Fill a name, a number or a word with pictures from the years you have known them. It works for a milestone birthday or an ordinary one.',
+        ideas: [
+            { title: 'Their age', text: 'The number they are turning, filled with photos from each of those years.' },
+            { title: 'Their name', text: 'Their name, made of the people and places in their life.' },
+            { title: 'A surprise from friends', text: 'Everyone at the party adds a photo, and one collage goes to the birthday person.' },
+        ],
+        tip: 'A download is ready as soon as you pay, so you can order the day before and still hand them something that is clearly made for them.',
+    },
 ];
 
 export const occasionByPath = (path: string): Occasion | undefined => OCCASIONS.find((occasion) => occasion.path === path);
@@ -126,5 +289,5 @@ export const GIFTS_HUB = {
     path: 'gifts',
     title: 'Photo Collage Gift Ideas for Every Occasion | Collage Creations',
     description:
-        "Gift ideas made from your own photos: Christmas, Valentine's Day, anniversaries, weddings and graduations. Turn hundreds of pictures into one collage of a word or symbol.",
+        "Gift ideas made from your own photos for holidays, family, friends, weddings, babies and more. Turn hundreds of pictures into one collage of a word or symbol.",
 };

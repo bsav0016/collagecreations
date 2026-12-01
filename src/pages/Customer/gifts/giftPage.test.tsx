@@ -43,6 +43,18 @@ describe("the gift occasions", () => {
         expect(paths).toContain("gifts");
     });
 
+    it("each have their own copy, so no two pages read alike", () => {
+        for (const field of ["title", "description", "heading", "intro", "tip"] as const) {
+            expect(new Set(OCCASIONS.map((o) => o[field])).size).toBe(OCCASIONS.length);
+        }
+        const ideaTitles = OCCASIONS.flatMap((o) => o.ideas.map((i) => i.title));
+        expect(ideaTitles.length).toBeGreaterThanOrEqual(OCCASIONS.length * 3);
+        for (const o of OCCASIONS) {
+            expect(o.ideas.length).toBeGreaterThanOrEqual(3);
+            expect(o.intro.length).toBeGreaterThan(80);
+        }
+    });
+
     it("only promise symbols the product has (Heart, Flower, Paw, Rings)", () => {
         const text = JSON.stringify(OCCASIONS).toLowerCase();
         expect(text).not.toMatch(/\bcross\b|\bstar\b|\bdove\b/);
