@@ -9,5 +9,5 @@ export const PRINT_ORDER_BY: string | null = 'December 15';
 export const PRINT_ORDER_BY_DATE: string | null = '2026-12-15';
 
 // The same for Valentine's Day (src/pages/Customer/gifts, the Valentine's page), as it should read on the page
-// ("February 5"). Null until the shop has decided: the page then only says a download is ready right away.
-export const VALENTINES_PRINT_ORDER_BY: string | null = null;
+// ("January 29"). Null until the shop has decided: the page then only says a download is ready right away.
+export const VALENTINES_PRINT_ORDER_BY: string | null = "January 29";
