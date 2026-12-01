@@ -59,7 +59,9 @@ export type AnalyticsEvent =
     | 'collage_build_failed'
     | 'payment_started'
     | 'payment_done'
-    | 'payment_failed';
+    | 'payment_failed'
+    | 'share_image'
+    | 'share_link';
 
 type EventWindow = {
     umami?: { track?: (name: string, data?: Record<string, string | number | boolean>) => void };

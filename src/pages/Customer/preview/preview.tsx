@@ -16,6 +16,7 @@ import { cn } from '../../../lib/utils';
 import { useCustomerAuth } from '../../../context/customerAuthContext';
 import { claimCollage } from '../../../services/customerAuthService';
 import SignInPanel from '../../../components/signIn/signInPanel';
+import { ShareCollage } from '../../../components/shareCollage/shareCollage';
 
 interface PreviewProps {
   isAdmin?: boolean;
@@ -218,6 +219,8 @@ function Preview({ isAdmin = false }: PreviewProps): React.ReactElement {
                     Hover over the image to zoom in
                   </p>
                 )}
+
+                {!isAdmin && !previewLocked && collageImage && <ShareCollage src={collageImage} />}
 
                 {!isAdmin && previewLocked && customerToken && (
                   <p className="mt-4 text-center text-sm text-muted-foreground">

@@ -22,6 +22,7 @@ import PrivacyPolicy from '../pages/Customer/legal/privacyPolicy';
 import RefundPolicy from '../pages/Customer/legal/refundPolicy';
 import { GiftsHubPage, OccasionPage } from '../pages/Customer/gifts/giftPage';
 import { OCCASIONS } from '../pages/Customer/gifts/occasions';
+import ExamplesPage from '../pages/Customer/examples/examplesPage';
 
 const CustomerRoutes: React.FC = () => (
   <Routes>
@@ -38,6 +39,7 @@ const CustomerRoutes: React.FC = () => (
     <Route path="download" element={<Download />} />
     <Route path="regular-image-order" element={<RegularImageOrder />} />
     <Route path="tips" element={<Tips />} />
+    <Route path="examples" element={<ExamplesPage />} />
     <Route path="gifts" element={<GiftsHubPage />} />
     {OCCASIONS.map((occasion) => (
       <Route key={occasion.path} path={occasion.path} element={<OccasionPage occasion={occasion} />} />
