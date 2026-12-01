@@ -4,11 +4,32 @@ import { Helmet } from "react-helmet-async";
 import NavBar from "../../../layout/navBars/navBar";
 import Footer from "../../../layout/footer/footer";
 import GeneralButton from "../../../components/generalButton/generalButton";
-import textCollage from "../../../assets/exampleTextCollage.png";
+import forever from "../../../assets/examples/forever.webp";
+import gift from "../../../assets/examples/gift.webp";
+import heart from "../../../assets/examples/heart.webp";
+import heartRed from "../../../assets/examples/heart-red.webp";
+import joy from "../../../assets/examples/joy.webp";
+import love from "../../../assets/examples/love.webp";
+import merryChristmas from "../../../assets/examples/merry-christmas.webp";
+import proud from "../../../assets/examples/proud.webp";
+import us from "../../../assets/examples/us.webp";
 import { CollageCreationStep } from "../collageCreationPage/enums/collageCreationStep";
 import { SITE_URL } from "../../../utils/seo";
-import { GIFTS_HUB, OCCASIONS, type Occasion } from "./occasions";
+import { GIFTS_HUB, OCCASIONS, type ExampleName, type Occasion } from "./occasions";
 import { PRINT_ORDER_BY, VALENTINES_PRINT_ORDER_BY } from "./deadline";
+
+// The example collage each page shows (made with the real engine from sample photos) and what its alt text says.
+export const EXAMPLE_IMAGES: Record<ExampleName, { src: string; alt: string }> = {
+    "merry-christmas": { src: merryChristmas, alt: "Merry Christmas spelled out in hundreds of small photos" },
+    "heart-red": { src: heartRed, alt: "A heart made of hundreds of small photos" },
+    heart: { src: heart, alt: "A heart made of hundreds of small photos" },
+    forever: { src: forever, alt: "The word Forever made of hundreds of small photos" },
+    proud: { src: proud, alt: "The word Proud made of hundreds of small photos" },
+    love: { src: love, alt: "The word Love made of hundreds of small photos" },
+    gift: { src: gift, alt: "The word Gift made of hundreds of small photos" },
+    joy: { src: joy, alt: "The word Joy made of hundreds of small photos" },
+    us: { src: us, alt: "The word Us made of hundreds of small photos" },
+};
 
 // Occasions with a deadline note, and the last print day for each (null: promise nothing about printing).
 const PRINT_BY = (path: string): string | null | undefined => ({
@@ -74,7 +95,7 @@ export function OccasionPage({ occasion }: { occasion: Occasion }): React.ReactE
                 <div className="mt-6 flex justify-center">
                     <GeneralButton text="Start your collage" onClick={start} variant="primary" size="lg" fullWidth={false} />
                 </div>
-                <img src={textCollage} alt="A word made of many small photos" className="mx-auto mt-8 w-full max-w-xl rounded-md" />
+                <img src={EXAMPLE_IMAGES[occasion.example].src} alt={EXAMPLE_IMAGES[occasion.example].alt} className="mx-auto mt-8 w-full max-w-md rounded-md" />
 
                 <h2 className="mt-10 text-2xl font-bold">Ideas</h2>
                 <ul className="mx-auto mt-4 grid max-w-4xl gap-4 text-left md:grid-cols-2">
