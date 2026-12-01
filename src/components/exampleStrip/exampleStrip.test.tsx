@@ -1,6 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { render as plainRender, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { EXAMPLES, ExampleStrip } from "./exampleStrip";
+
+const render = (ui: React.ReactElement) => plainRender(<MemoryRouter>{ui}</MemoryRouter>);
 
 describe("the example strip", () => {
   it("has ten examples, each with its own picture and description", () => {
@@ -16,6 +19,11 @@ describe("the example strip", () => {
     expect(screen.getByRole("img", { name: /Merry Christmas/ })).toBeTruthy();
     expect(document.querySelectorAll("img")).toHaveLength(EXAMPLES.length * 2);
     expect(document.querySelectorAll('ul[aria-hidden="true"]')).toHaveLength(1);
+  });
+
+  it("links to the larger examples page", () => {
+    render(<ExampleStrip />);
+    expect(screen.getByRole("link", { name: "See them larger" }).getAttribute("href")).toBe("/examples");
   });
 
   it("loads the pictures lazily, so they do not slow the first view of the page", () => {

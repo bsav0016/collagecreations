@@ -30,6 +30,11 @@ export const PUBLIC_ROUTES: PublicRoute[] = [
         title: 'Photo Mosaic Tips: Image, Text and Symbol Collages | Collage Creations',
         description: 'Helpful tips for creating image-based, text-based and symbol-based photo mosaics and getting the best result from your pictures.',
     },
+    {
+        path: 'examples',
+        title: 'Photo Collage Examples: Words and Hearts Made of Photos',
+        description: 'See photo collages made of hundreds of small pictures: words, names and hearts. Zoom in to see every photo, then make your own with Collage Creations.',
+    },
     // Gift ideas by occasion (src/pages/Customer/gifts): the pages people can find by searching for what to give.
     { path: GIFTS_HUB.path, title: GIFTS_HUB.title, description: GIFTS_HUB.description },
     ...OCCASIONS.map(({ path, title, description }) => ({ path, title, description })),

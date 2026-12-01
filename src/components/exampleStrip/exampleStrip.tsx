@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import beMine from "../../assets/examples/be-mine.webp";
 import forever from "../../assets/examples/forever.webp";
 import gift from "../../assets/examples/gift.webp";
@@ -63,7 +64,8 @@ export function ExampleStrip() {
       <style>{CSS}</style>
       <h2 className="px-4 text-2xl font-bold text-foreground">Every picture is made of hundreds of photos</h2>
       <p className="mx-auto mb-6 mt-1 max-w-xl px-4 text-muted-foreground">
-        These examples use sample photos. Yours will be made of your own.
+        These examples use sample photos. Yours will be made of your own.{" "}
+        <Link to="/examples" className="underline">See them larger</Link>.
       </p>
       <div className="example-strip" tabIndex={0}>
         <div className="example-strip-track">
