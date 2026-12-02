@@ -12,10 +12,11 @@ beforeEach(() => startMock.mockClear());
 const render = (ui: React.ReactElement) => plainRender(<MemoryRouter>{ui}</MemoryRouter>);
 
 describe("the example strip", () => {
-  it("has ten examples, each with its own picture and description", () => {
-    expect(EXAMPLES).toHaveLength(10);
-    expect(new Set(EXAMPLES.map((e) => e.src)).size).toBe(10);
-    expect(new Set(EXAMPLES.map((e) => e.alt)).size).toBe(10);
+  it("has thirteen examples, each with its own picture and description", () => {
+    expect(EXAMPLES).toHaveLength(13);
+    expect(new Set(EXAMPLES.map((e) => e.src)).size).toBe(13);
+    expect(new Set(EXAMPLES.map((e) => e.alt)).size).toBe(13);
+    expect(new Set(EXAMPLES.map((e) => e.key)).size).toBe(13);
     for (const e of EXAMPLES) expect(e.alt.length).toBeGreaterThan(10);
   });
 
@@ -34,6 +35,13 @@ describe("the example strip", () => {
     fireEvent.click(screen.getByRole("button", { name: /Make a collage like this: A heart made of hundreds/ }));
     expect(startMock).toHaveBeenLastCalledWith(EXAMPLE_PRESETS["heart-red"]);
     expect(startMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("includes the pet examples, and tapping the paw print starts a paw collage", () => {
+    render(<ExampleStrip />);
+    for (const key of ["buddy", "whiskers", "paw"]) expect(EXAMPLES.map((e) => e.key)).toContain(key);
+    fireEvent.click(screen.getByRole("button", { name: /Make a collage like this: A paw print/ }));
+    expect(startMock).toHaveBeenCalledWith(EXAMPLE_PRESETS.paw);
   });
 
   it("gives every example a preset, and keeps the repeated row out of the tab order", () => {

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { EXAMPLE_PRESETS, useStartFromPreset, type PresetKey } from "../../pages/Customer/collageCreationPage/presets";
 import beMine from "../../assets/examples/be-mine.webp";
+import buddy from "../../assets/examples/buddy.webp";
 import forever from "../../assets/examples/forever.webp";
 import gift from "../../assets/examples/gift.webp";
 import heart from "../../assets/examples/heart.webp";
@@ -8,8 +9,10 @@ import heartRed from "../../assets/examples/heart-red.webp";
 import joy from "../../assets/examples/joy.webp";
 import love from "../../assets/examples/love.webp";
 import merryChristmas from "../../assets/examples/merry-christmas.webp";
+import paw from "../../assets/examples/paw.webp";
 import proud from "../../assets/examples/proud.webp";
 import us from "../../assets/examples/us.webp";
+import whiskers from "../../assets/examples/whiskers.webp";
 
 // Example collages made with the real engine from sample photos. `alt` says what the picture shows.
 export const EXAMPLES: { key: PresetKey; src: string; alt: string; width: number }[] = [
@@ -22,6 +25,9 @@ export const EXAMPLES: { key: PresetKey; src: string; alt: string; width: number
   { key: "heart", src: heart, alt: "A dark heart made of hundreds of small photos", width: 420 },
   { key: "forever", src: forever, alt: "The word Forever made of hundreds of small photos", width: 630 },
   { key: "gift", src: gift, alt: "The word Gift made of hundreds of small photos", width: 420 },
+  { key: "buddy", src: buddy, alt: "The name Buddy made of hundreds of small photos of dogs and cats", width: 630 },
+  { key: "paw", src: paw, alt: "A paw print made of hundreds of small photos", width: 420 },
+  { key: "whiskers", src: whiskers, alt: "The name Whiskers made of hundreds of small photos of cats and dogs", width: 630 },
   { key: "love", src: love, alt: "The word Love made of hundreds of small photos", width: 420 },
 ];
 
