@@ -177,7 +177,7 @@ function Preview({ isAdmin = false }: PreviewProps): React.ReactElement {
                       This is a small blurred version. Signing in unlocks the full preview and keeps your
                       collage saved longer.
                     </p>
-                    <SignInPanel onSignedIn={signIn} />
+                    <SignInPanel onSignedIn={signIn} where="preview" gate />
                   </div>
                 )}
 

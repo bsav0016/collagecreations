@@ -86,7 +86,7 @@ function MyOrders(): React.ReactElement {
                                 Sign in to see your orders
                             </h2>
                             <div className="mt-4">
-                                <SignInPanel onSignedIn={signIn} />
+                                <SignInPanel onSignedIn={signIn} where="orders" />
                             </div>
                         </div>
                     ) : error ? (

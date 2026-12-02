@@ -67,7 +67,7 @@ function SavedCollage(): React.ReactElement {
                             <p className="mt-1 mb-4 text-center text-sm text-muted-foreground">
                                 Use the same account you used when you made it.
                             </p>
-                            <SignInPanel onSignedIn={signIn} />
+                            <SignInPanel onSignedIn={signIn} where="saved" />
                         </div>
                     )}
                 </div>
