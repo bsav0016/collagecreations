@@ -11,6 +11,8 @@ Disallow: /download-access/
 Disallow: /saved-collage/
 Disallow: /regular-image-order
 Disallow: /collage/
+Disallow: /collect/join/
+Disallow: /collect/manage/
 Disallow: /my-orders
 Disallow: /settings
 Disallow: /sign-in

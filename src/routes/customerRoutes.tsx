@@ -23,6 +23,9 @@ import RefundPolicy from '../pages/Customer/legal/refundPolicy';
 import { GiftsHubPage, OccasionPage } from '../pages/Customer/gifts/giftPage';
 import { OCCASIONS } from '../pages/Customer/gifts/occasions';
 import ExamplesPage from '../pages/Customer/examples/examplesPage';
+import { StartCollectionPage } from '../pages/Customer/collect/startCollectionPage';
+import { JoinCollectionPage } from '../pages/Customer/collect/joinCollectionPage';
+import { ManageCollectionPage } from '../pages/Customer/collect/manageCollectionPage';
 
 const CustomerRoutes: React.FC = () => (
   <Routes>
@@ -40,6 +43,9 @@ const CustomerRoutes: React.FC = () => (
     <Route path="regular-image-order" element={<RegularImageOrder />} />
     <Route path="tips" element={<Tips />} />
     <Route path="examples" element={<ExamplesPage />} />
+    <Route path="collect" element={<StartCollectionPage />} />
+    <Route path="collect/join/:token" element={<JoinCollectionPage />} />
+    <Route path="collect/manage/:token" element={<ManageCollectionPage />} />
     <Route path="gifts" element={<GiftsHubPage />} />
     {OCCASIONS.map((occasion) => (
       <Route key={occasion.path} path={occasion.path} element={<OccasionPage occasion={occasion} />} />

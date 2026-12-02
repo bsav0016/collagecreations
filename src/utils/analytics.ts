@@ -85,7 +85,10 @@ export type AnalyticsEvent =
     | 'sample_started'
     | 'sample_done'
     | 'sample_failed'
-    | 'sample_limited';
+    | 'sample_limited'
+    | 'collection_started'
+    | 'collection_photos_added'
+    | 'collection_sent_to_builder';
 
 type EventWindow = {
     umami?: { track?: (name: string, data?: Record<string, string | number | boolean>) => void };

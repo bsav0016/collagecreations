@@ -155,6 +155,9 @@ export function GiftsHubPage(): React.ReactElement {
                         </li>
                     ))}
                 </ul>
+                <p className="mx-auto mt-8 max-w-xl rounded-md border border-border p-4">
+                    Need photos from lots of people? <Link to="/collect" className="underline">Start a group collage</Link> and everyone adds theirs from their phone.
+                </p>
                 <h2 className="mt-10 text-2xl font-bold">How it works</h2>
                 <Steps />
             </main>

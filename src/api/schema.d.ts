@@ -215,6 +215,100 @@ export interface paths {
         patch: operations["api_collage_partial_update"];
         trace?: never;
     };
+    "/api/collections/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a shared collection that people add photos to
+         * @description No sign-in. The response carries `manage_token` (the organizer's secret; keep it only in the organizer's link) and `join_token` (what is shared with contributors).
+         */
+        post: operations["createCollection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/collections/join/{join_token}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a contributor sees: the title, the goal and how many photos there are (never the photos) */
+        get: operations["getCollection"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/collections/join/{join_token}/photos/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add up to 10 photos to a collection
+         * @description Each photo is checked, turned upright, shrunk and stripped of location data. A photo that is not an image, is too big, was already added or does not fit is listed in `skipped` while the rest are kept.
+         */
+        post: operations["addCollectionPhotos"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/collections/manage/{manage_token}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The organizer's view: the details and the list of photos */
+        get: operations["getManagedCollection"];
+        put?: never;
+        post?: never;
+        /** Delete the collection and every photo in it */
+        delete: operations["deleteManagedCollection"];
+        options?: never;
+        head?: never;
+        /** Change the title, message, goal, closing day, or close or reopen the collection */
+        patch: operations["updateManagedCollection"];
+        trace?: never;
+    };
+    "/api/collections/manage/{manage_token}/photos/{photo_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One photo of the collection, as a JPEG */
+        get: operations["getManagedPhoto"];
+        put?: never;
+        post?: never;
+        /** Remove one photo from the collection */
+        delete: operations["deleteManagedPhoto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/customer/collages/": {
         parameters: {
             query?: never;
@@ -938,6 +1032,12 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AddCollectionPhotosRequest: {
+            /** @description Up to 10 files. */
+            photos: string[];
+            /** @description Shown only to the organizer. */
+            contributor_name?: string;
+        };
         AddWhiteRequest: {
             /** Format: uri */
             input_image: string;
@@ -946,6 +1046,11 @@ export interface components {
             message: string;
             /** @description Base64 JPEG. */
             image: string;
+        };
+        AddedPhotos: {
+            added: number;
+            photo_count: number;
+            skipped: components["schemas"]["SkippedPhoto"][];
         };
         AdminLoginRequest: {
             username: string;
@@ -1003,6 +1108,25 @@ export interface components {
             /** @description Seconds to wait before trying again; also sent as the Retry-After header. */
             retry_after: number;
         };
+        Collection: {
+            title: string;
+            /** @description guests, gift, memorial, team or other. */
+            template: string;
+            organizer_name: string;
+            message: string;
+            /** @description How many photos the organizer is aiming for. */
+            goal: number;
+            photo_count: number;
+            /** @description False once closed or past its closing day. */
+            is_open: boolean;
+            /** @description YYYY-MM-DD, or null. */
+            closes_on: string | null;
+        };
+        CollectionPhotoInfo: {
+            id: number;
+            contributor_name: string;
+            added_at: string;
+        };
         Constants: {
             AMOUNT_12_12_COLLAGE: number;
             AMOUNT_12_18_COLLAGE: number;
@@ -1041,6 +1165,15 @@ export interface components {
         CreateCollageResponse: {
             task_id: string;
         };
+        CreateCollectionRequest: {
+            title: string;
+            template?: string;
+            organizer_name?: string;
+            message?: string;
+            goal?: number;
+            /** @description YYYY-MM-DD */
+            closes_on?: string;
+        };
         CreatePreviewRequest: {
             /** @description "text" or "symbol". */
             type: string;
@@ -1070,6 +1203,26 @@ export interface components {
         };
         CreateSampleResponse: {
             task_id: string;
+        };
+        CreatedCollection: {
+            title: string;
+            /** @description guests, gift, memorial, team or other. */
+            template: string;
+            organizer_name: string;
+            message: string;
+            /** @description How many photos the organizer is aiming for. */
+            goal: number;
+            photo_count: number;
+            /** @description False once closed or past its closing day. */
+            is_open: boolean;
+            /** @description YYYY-MM-DD, or null. */
+            closes_on: string | null;
+            /** @description The contributors' link. */
+            join_token: string;
+            is_closed: boolean;
+            max_photos: number;
+            photos: components["schemas"]["CollectionPhotoInfo"][];
+            manage_token: string;
         };
         CustomerExport: {
             account: components["schemas"]["ExportAccount"];
@@ -1226,6 +1379,25 @@ export interface components {
          * @enum {string}
          */
         KindEnum: "collage" | "regular";
+        ManagedCollection: {
+            title: string;
+            /** @description guests, gift, memorial, team or other. */
+            template: string;
+            organizer_name: string;
+            message: string;
+            /** @description How many photos the organizer is aiming for. */
+            goal: number;
+            photo_count: number;
+            /** @description False once closed or past its closing day. */
+            is_open: boolean;
+            /** @description YYYY-MM-DD, or null. */
+            closes_on: string | null;
+            /** @description The contributors' link. */
+            join_token: string;
+            is_closed: boolean;
+            max_photos: number;
+            photos: components["schemas"]["CollectionPhotoInfo"][];
+        };
         MessageOnly: {
             message: string;
         };
@@ -1653,6 +1825,14 @@ export interface components {
             customer?: number | null;
             source_order?: number | null;
         };
+        PatchedUpdateCollectionRequest: {
+            title?: string;
+            message?: string;
+            organizer_name?: string;
+            goal?: number;
+            closes_on?: string | null;
+            is_closed?: boolean;
+        };
         PaymentCreated: {
             id: number;
             /**
@@ -1791,6 +1971,10 @@ export interface components {
         ShopSettingsUpdated: {
             settings: components["schemas"]["PricingSettings"];
             changed: string[];
+        };
+        SkippedPhoto: {
+            name: string;
+            error: string;
         };
         SupportTicket: {
             readonly id: number;
@@ -2391,6 +2575,304 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TemporaryImage"];
+                };
+            };
+        };
+    };
+    createCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCollectionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CreateCollectionRequest"];
+                "multipart/form-data": components["schemas"]["CreateCollectionRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedCollection"];
+                };
+            };
+            /** @description Invalid parameters; `error` says what was wrong. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Too many requests from this address or account; the `Retry-After` header says how many seconds to wait. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Detail"];
+                };
+            };
+        };
+    };
+    getCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                join_token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Collection"];
+                };
+            };
+            /** @description No such collection (or it was deleted). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    addCollectionPhotos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                join_token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["AddCollectionPhotosRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddedPhotos"];
+                };
+            };
+            /** @description Nothing could be added; `error` says why. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No such collection (or it was deleted). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The collection is closed. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Too many requests from this address or account; the `Retry-After` header says how many seconds to wait. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Detail"];
+                };
+            };
+        };
+    };
+    getManagedCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                manage_token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedCollection"];
+                };
+            };
+            /** @description No such collection (or it was deleted). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteManagedCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                manage_token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such collection (or it was deleted). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateManagedCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                manage_token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedUpdateCollectionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedUpdateCollectionRequest"];
+                "multipart/form-data": components["schemas"]["PatchedUpdateCollectionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedCollection"];
+                };
+            };
+            /** @description Invalid parameters; `error` says what was wrong. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No such collection (or it was deleted). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getManagedPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                manage_token: string;
+                photo_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The JPEG file. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such collection (or it was deleted). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteManagedPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                manage_token: string;
+                photo_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such collection (or it was deleted). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
         };
