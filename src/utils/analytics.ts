@@ -81,7 +81,11 @@ export type AnalyticsEvent =
     | 'share_link'
     | 'signin_wall_shown'
     | 'signin_started'
-    | 'signin_done';
+    | 'signin_done'
+    | 'sample_started'
+    | 'sample_done'
+    | 'sample_failed'
+    | 'sample_limited';
 
 type EventWindow = {
     umami?: { track?: (name: string, data?: Record<string, string | number | boolean>) => void };

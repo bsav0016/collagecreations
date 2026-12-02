@@ -297,6 +297,7 @@ export function CollageCreation({ isAdmin = false }: CollageCreationPageProps) {
                 setCurrentStep={goToNextStep}
                 lightDarkArray={lightDarkArray}
                 setLightDarkArray={setLightDarkArray}
+                choice={{ type, outputText, outputSymbol, smallImageSize, color }}
               />
             ) : currentStep === CollageCreationStep.SelectImagesStep ? (
               <SelectImagesStep

@@ -1621,6 +1621,53 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: Unexpected server error.
+  /api/sample-collage/:
+    post:
+      operationId: createSampleCollage
+      description: The server picks the photos and the print size. Poll the task id
+        like any build; the result has `is_sample` true, is shown without signing
+        in, and can never be ordered, downloaded or claimed. Limited to 3 an hour
+        for each visitor.
+      summary: Build a small sample collage from our own photos, to see a word or
+        symbol before uploading anything
+      tags:
+      - collage
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CreateSampleRequest'
+        required: true
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateSampleResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Invalid parameters; `error` says what was wrong.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: Too many requests from this address or account; the `Retry-After`
+            header says how many seconds to wait.
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SampleBusy'
+          description: Too many builds are already waiting, or too many samples this
+            hour; nothing was stored or queued.
   /api/send-shipment-email/:
     post:
       operationId: sendShipmentEmail
@@ -2177,6 +2224,33 @@ components:
             description: 0 (dark) or 255 (light).
       required:
       - light_dark_array
+    CreateSampleRequest:
+      type: object
+      properties:
+        type:
+          type: string
+          description: '"text" or "symbol".'
+        small_image_size:
+          type: string
+          description: '"small", "medium" or "large".'
+        text:
+          type: string
+          description: For the "text" type.
+        symbol:
+          type: string
+          description: 'For the "symbol" type: Paw, Rings, Heart or Flower.'
+        color:
+          type: boolean
+      required:
+      - small_image_size
+      - type
+    CreateSampleResponse:
+      type: object
+      properties:
+        task_id:
+          type: string
+      required:
+      - task_id
     CustomerExport:
       type: object
       properties:
@@ -3460,6 +3534,8 @@ components:
         shipping_zip:
           type: string
           maxLength: 10
+        is_sample:
+          type: boolean
         reminder_sent_at:
           type: string
           format: date-time
@@ -3713,6 +3789,18 @@ components:
       - smaller_image
       - temporary_image_id
       - unit_base_cost
+    SampleBusy:
+      type: object
+      properties:
+        error:
+          type: string
+        retry_after:
+          type: integer
+          description: Seconds to wait before trying again; also sent as the Retry-After
+            header.
+      required:
+      - error
+      - retry_after
     SavedCollage:
       type: object
       properties:
@@ -3901,9 +3989,14 @@ components:
           format: date-time
         requires_signin:
           type: boolean
+        is_sample:
+          type: boolean
+          description: 'True for a sample built from our own photos: it can never
+            be ordered.'
       required:
       - base_cost
       - expires_at
+      - is_sample
       - requires_signin
       - status
       - temporary_image_id
@@ -3976,6 +4069,8 @@ components:
         shipping_zip:
           type: string
           maxLength: 10
+        is_sample:
+          type: boolean
         reminder_sent_at:
           type: string
           format: date-time
