@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { analyticsScript, installAnalytics, trackEvent } from "./analytics";
+import { analyticsScript, applyAnalyticsSwitch, installAnalytics, trackEvent } from "./analytics";
 
 describe("analyticsScript", () => {
     it("is off without a provider and site id", () => {
@@ -70,5 +70,40 @@ describe("trackEvent", () => {
     it("never throws when the counter does", () => {
         const track = vi.fn(() => { throw new Error("blocked"); });
         expect(() => trackEvent("collage_build_failed", undefined, { umami: { track } })).not.toThrow();
+    });
+});
+
+describe("applyAnalyticsSwitch", () => {
+    const fakeStorage = () => {
+        const items = new Map<string, string>();
+        return { setItem: (k: string, v: string) => void items.set(k, v), removeItem: (k: string) => void items.delete(k), items };
+    };
+
+    it("?analytics=off stops this browser being counted, with the flag the counter's own script checks", () => {
+        const storage = fakeStorage();
+        expect(applyAnalyticsSwitch("?analytics=off", storage)).toBe("off");
+        expect(storage.items.get("umami.disabled")).toBe("1");
+    });
+
+    it("?analytics=on counts this browser again", () => {
+        const storage = fakeStorage();
+        storage.setItem("umami.disabled", "1");
+        expect(applyAnalyticsSwitch("?utm_source=x&analytics=on", storage)).toBe("on");
+        expect(storage.items.has("umami.disabled")).toBe(false);
+    });
+
+    it("does nothing for any other address, or any other value", () => {
+        const storage = fakeStorage();
+        expect(applyAnalyticsSwitch("", storage)).toBeNull();
+        expect(applyAnalyticsSwitch("?analytics=maybe", storage)).toBeNull();
+        expect(applyAnalyticsSwitch("?utm_source=pinterest", storage)).toBeNull();
+        expect(storage.items.size).toBe(0);
+    });
+
+    it("never throws when storage is missing or blocked", () => {
+        expect(applyAnalyticsSwitch("?analytics=off", undefined)).toBe("off");
+        const blocked = { setItem: () => { throw new Error("blocked"); }, removeItem: () => { throw new Error("blocked"); } };
+        expect(() => applyAnalyticsSwitch("?analytics=off", blocked)).not.toThrow();
+        expect(() => applyAnalyticsSwitch("?analytics=on", blocked)).not.toThrow();
     });
 });

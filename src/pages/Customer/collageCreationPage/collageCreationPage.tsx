@@ -73,7 +73,7 @@ export function CollageCreation({ isAdmin = false }: CollageCreationPageProps) {
 
   const title: string | null =
     currentStep === CollageCreationStep.SelectTypeStep
-      ? "What type of collage would you like to create?"
+      ? "What should your collage show?"
       : currentStep === CollageCreationStep.SelectOutputSizeStep
         ? "Select Output Size"
         : currentStep === CollageCreationStep.SelectOutputStep
@@ -89,7 +89,9 @@ export function CollageCreation({ isAdmin = false }: CollageCreationPageProps) {
                   : null;
 
   const subtitle: string | null =
-    currentStep === CollageCreationStep.SelectOutputSizeStep
+    currentStep === CollageCreationStep.SelectTypeStep
+      ? "You need just 5 of your own photos to start. More photos make it richer."
+      : currentStep === CollageCreationStep.SelectOutputSizeStep
       ? "This is the size, in inches, that your collage will print to (width x height)"
       : currentStep === CollageCreationStep.SelectSmallSizeStep
         ? "This is the size of the images that make up your collage (as compared to a US quarter)"
@@ -272,6 +274,8 @@ export function CollageCreation({ isAdmin = false }: CollageCreationPageProps) {
                 setMainImage={setMainImage}
                 setOutputText={setOutputText}
                 setOutputSymbol={setOutputSymbol}
+                outputText={outputText}
+                outputSymbol={outputSymbol}
               />
             ) : currentStep === CollageCreationStep.SelectSmallSizeStep ? (
               <SelectSmallSizeStep

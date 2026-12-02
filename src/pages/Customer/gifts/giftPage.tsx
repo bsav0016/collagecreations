@@ -1,5 +1,5 @@
 import React from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import NavBar from "../../../layout/navBars/navBar";
 import Footer from "../../../layout/footer/footer";
@@ -13,7 +13,7 @@ import love from "../../../assets/examples/love.webp";
 import merryChristmas from "../../../assets/examples/merry-christmas.webp";
 import proud from "../../../assets/examples/proud.webp";
 import us from "../../../assets/examples/us.webp";
-import { CollageCreationStep } from "../collageCreationPage/enums/collageCreationStep";
+import { EXAMPLE_PRESETS, useStartFromPreset } from "../collageCreationPage/presets";
 import { SITE_URL } from "../../../utils/seo";
 import { GIFTS_HUB, OCCASIONS, type ExampleName, type Occasion } from "./occasions";
 import { PRINT_ORDER_BY, VALENTINES_PRINT_ORDER_BY } from "./deadline";
@@ -42,11 +42,6 @@ const STEPS = [
     "Upload your photos. We arrange them for you.",
     "Look at the preview, then choose a print or an instant download.",
 ];
-
-function useStartCreating() {
-    const navigate = useNavigate();
-    return () => navigate(`/collage/${CollageCreationStep.SelectTypeStep}`);
-}
 
 function Head({ path, title, description }: { path: string; title: string; description: string }) {
     const url = `${SITE_URL}/${path}/`;
@@ -83,8 +78,16 @@ function DeliveryNote({ printBy }: { printBy: string | null }) {
     );
 }
 
+/** What the button starts with, in words: "Merry Christmas" or a heart. */
+export function presetLabel(example: ExampleName): string {
+    const preset = EXAMPLE_PRESETS[example];
+    return preset.text ? `“${preset.text}”` : "a heart";
+}
+
 export function OccasionPage({ occasion }: { occasion: Occasion }): React.ReactElement {
-    const start = useStartCreating();
+    // The button starts the builder with this page's example already chosen (a word or a heart), so the visitor skips step 1 and the typing.
+    const startFromPreset = useStartFromPreset();
+    const start = () => void startFromPreset(EXAMPLE_PRESETS[occasion.example]);
     return (
         <div>
             <Head path={occasion.path} title={occasion.title} description={occasion.description} />
@@ -95,6 +98,7 @@ export function OccasionPage({ occasion }: { occasion: Occasion }): React.ReactE
                 <div className="mt-6 flex justify-center">
                     <GeneralButton text="Start your collage" onClick={start} variant="primary" size="lg" fullWidth={false} />
                 </div>
+                <p className="mt-2 text-sm text-muted-foreground">Starts with {presetLabel(occasion.example)}. You can change it in the next steps.</p>
                 <img src={EXAMPLE_IMAGES[occasion.example].src} alt={EXAMPLE_IMAGES[occasion.example].alt} className="mx-auto mt-8 w-full max-w-md rounded-md" />
 
                 <h2 className="mt-10 text-2xl font-bold">Ideas</h2>

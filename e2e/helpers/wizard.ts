@@ -14,7 +14,7 @@ export async function addAndCropPhotos(page: Page, files: { name: string; mimeTy
 
 export async function startHeartCollage(page: Page) {
   await page.goto('/collage/1');
-  await page.getByRole('button', { name: 'Select' }).first().click(); // cards are Symbol, Image, Text
+  await page.getByRole('button', { name: 'Choose a symbol' }).click();
   await expect(page.getByRole('heading', { name: 'Select Output Size' })).toBeVisible();
 
   await page.getByText(/^24\s*[×x]\s*24/).first().click();

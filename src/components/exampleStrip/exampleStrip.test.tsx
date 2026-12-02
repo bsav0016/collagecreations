@@ -1,7 +1,13 @@
-import { render as plainRender, screen } from "@testing-library/react";
+import { fireEvent, render as plainRender, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { EXAMPLES, ExampleStrip } from "./exampleStrip";
+import { EXAMPLE_PRESETS } from "../../pages/Customer/collageCreationPage/presets";
+
+const startMock = vi.hoisted(() => vi.fn());
+vi.mock("../../pages/Customer/collageCreationPage/presets", async (original) => ({ ...(await original<typeof import("../../pages/Customer/collageCreationPage/presets")>()), useStartFromPreset: () => startMock }));
+
+beforeEach(() => startMock.mockClear());
 
 const render = (ui: React.ReactElement) => plainRender(<MemoryRouter>{ui}</MemoryRouter>);
 
@@ -19,6 +25,23 @@ describe("the example strip", () => {
     expect(screen.getByRole("img", { name: /Merry Christmas/ })).toBeTruthy();
     expect(document.querySelectorAll("img")).toHaveLength(EXAMPLES.length * 2);
     expect(document.querySelectorAll('ul[aria-hidden="true"]')).toHaveLength(1);
+  });
+
+  it("starts a collage like the one tapped: its word or heart goes to the builder", () => {
+    render(<ExampleStrip />);
+    fireEvent.click(screen.getByRole("button", { name: /Make a collage like this: Be Mine/ }));
+    expect(startMock).toHaveBeenCalledWith(EXAMPLE_PRESETS["be-mine"]);
+    fireEvent.click(screen.getByRole("button", { name: /Make a collage like this: A heart made of hundreds/ }));
+    expect(startMock).toHaveBeenLastCalledWith(EXAMPLE_PRESETS["heart-red"]);
+    expect(startMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("gives every example a preset, and keeps the repeated row out of the tab order", () => {
+    render(<ExampleStrip />);
+    for (const example of EXAMPLES) expect(EXAMPLE_PRESETS[example.key], example.key).toBeTruthy();
+    const buttons = Array.from(document.querySelectorAll("button"));
+    expect(buttons).toHaveLength(EXAMPLES.length * 2);
+    expect(buttons.filter((b) => b.tabIndex === -1)).toHaveLength(EXAMPLES.length);
   });
 
   it("links to the larger examples page", () => {
