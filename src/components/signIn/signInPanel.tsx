@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { PublicClientApplication } from "@azure/msal-browser";
 import { Loader2 } from "lucide-react";
 import GeneralButton from "../generalButton/generalButton";
+import { trackEvent } from "../../utils/analytics";
 import TextInput from "../textInput/textInput";
 import { GOOGLE_CLIENT_ID, MICROSOFT_CLIENT_ID } from "../../utils/constants/constants";
 import {
@@ -14,6 +15,10 @@ import {
 
 interface SignInPanelProps {
     onSignedIn: (session: CustomerSession) => void;
+    /** Where the panel is shown ("preview", "orders", "saved", "page"); sent with the sign-in counts. */
+    where?: string;
+    /** True when the panel blocks something the visitor wanted (the preview): counts "wall shown". */
+    gate?: boolean;
 }
 
 const GOOGLE_SCRIPT = "https://accounts.google.com/gsi/client";
@@ -63,7 +68,9 @@ function errorText(error: unknown, fallback: string): string {
     return typeof error === "string" ? error : fallback;
 }
 
-export function SignInPanel({ onSignedIn }: SignInPanelProps): React.ReactElement {
+type Method = "google" | "microsoft" | "email";
+
+export function SignInPanel({ onSignedIn, where = "page", gate = false }: SignInPanelProps): React.ReactElement {
     const googleButtonRef = useRef<HTMLDivElement>(null);
     const [email, setEmail] = useState("");
     const [code, setCode] = useState("");
@@ -77,6 +84,19 @@ export function SignInPanel({ onSignedIn }: SignInPanelProps): React.ReactElemen
     const onSignedInRef = useRef(onSignedIn);
     onSignedInRef.current = onSignedIn;
 
+    // The sign-in counts: how many people meet the wall, start, and finish. Only these names and the place/method are sent.
+    const whereRef = useRef(where);
+    whereRef.current = where;
+    const started = (method: Method) => trackEvent("signin_started", { where: whereRef.current, method });
+    const finished = (method: Method, session: CustomerSession) => {
+        trackEvent("signin_done", { where: whereRef.current, method });
+        onSignedInRef.current(session);
+    };
+    useEffect(() => {
+        if (gate) trackEvent("signin_wall_shown", { where: whereRef.current });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
     useEffect(() => {
         let cancelled = false;
         loadGoogleScript()
@@ -88,8 +108,9 @@ export function SignInPanel({ onSignedIn }: SignInPanelProps): React.ReactElemen
                     callback: async (response: { credential: string }) => {
                         setError("");
                         setWorking("google");
+                        started("google");
                         try {
-                            onSignedInRef.current(await signInWithGoogle(response.credential));
+                            finished("google", await signInWithGoogle(response.credential));
                         } catch (err) {
                             setError(errorText(err, "Google sign-in failed. Please try again."));
                         } finally {
@@ -126,20 +147,22 @@ export function SignInPanel({ onSignedIn }: SignInPanelProps): React.ReactElemen
 
     const clickedMicrosoft = () =>
         run("microsoft", async () => {
+            started("microsoft");
             const msal = await getMsal();
             const result = await msal.loginPopup({ scopes: ["openid", "email", "profile"] });
-            onSignedIn(await signInWithMicrosoft(result.idToken));
+            finished("microsoft", await signInWithMicrosoft(result.idToken));
         }, "Microsoft sign-in failed. Please try again.");
 
     const clickedSendCode = () =>
         run("send", async () => {
+            started("email");
             await requestEmailCode(email.trim());
             setCodeSent(true);
         }, "We couldn't send the code. Please check the address and try again.");
 
     const clickedVerify = () =>
         run("verify", async () => {
-            onSignedIn(await verifyEmailCode(email.trim(), code.trim()));
+            finished("email", await verifyEmailCode(email.trim(), code.trim()));
         }, "That code is invalid or has expired.");
 
     return (
