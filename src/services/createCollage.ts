@@ -13,7 +13,7 @@ const MAX_POLL_ATTEMPTS = 120; // Max 6 minutes of polling
 
 type TaskResultPendingResponse = Schema<"TaskPending">;
 type TaskResultDoneResponse = Schema<"TaskDone">;
-async function pollTaskResult(
+export async function pollTaskResult(
     taskId: string,
     userToken: string | null,
     onProgress?: (percent: number) => void,

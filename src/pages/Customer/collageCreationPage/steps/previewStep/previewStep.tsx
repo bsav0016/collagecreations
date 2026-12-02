@@ -1,16 +1,21 @@
 import { CollageCreationStep } from "../../enums/collageCreationStep";
 import GeneralButton from "../../../../../components/generalButton/generalButton";
+import { SamplePreview } from "../../../../../components/samplePreview/samplePreview";
+import type { SampleChoice } from "../../../../../services/sampleCollage";
 
 interface PreviewStepProps {
     setCurrentStep: (newStep: CollageCreationStep) => void;
     lightDarkArray: boolean[][];
     setLightDarkArray: (newArray: boolean[][]) => void;
+    /** What the visitor chose so far, for "See it with sample photos". */
+    choice: SampleChoice;
 }
 
 export function PreviewStep({
     setCurrentStep,
     lightDarkArray,
-    setLightDarkArray
+    setLightDarkArray,
+    choice,
 }: PreviewStepProps) {
     const updateLightDarkArray = (i: number, j: number) => {
         const updatedArray = 
@@ -42,8 +47,9 @@ export function PreviewStep({
 
     return (
         <div>
-            <div className="flex w-auto justify-center gap-4">
+            <div className="flex w-auto flex-wrap justify-center gap-4">
                 <GeneralButton text={"Invert"} onClick={invertAll} variant="ghost" />
+                <SamplePreview choice={choice} onContinue={confirmPreview} />
                 <GeneralButton text={"Confirm Preview"} onClick={confirmPreview} variant="primary" />
             </div>
             <div className="flex flex-col items-center gap-0">

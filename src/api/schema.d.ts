@@ -821,6 +821,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sample-collage/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Build a small sample collage from our own photos, to see a word or symbol before uploading anything
+         * @description The server picks the photos and the print size. Poll the task id like any build; the result has `is_sample` true, is shown without signing in, and can never be ordered, downloaded or claimed. Limited to 3 an hour for each visitor.
+         */
+        post: operations["createSampleCollage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/send-shipment-email/": {
         parameters: {
             query?: never;
@@ -1036,6 +1056,20 @@ export interface components {
         };
         CreatePreviewResponse: {
             light_dark_array: number[][];
+        };
+        CreateSampleRequest: {
+            /** @description "text" or "symbol". */
+            type: string;
+            /** @description "small", "medium" or "large". */
+            small_image_size: string;
+            /** @description For the "text" type. */
+            text?: string;
+            /** @description For the "symbol" type: Paw, Rings, Heart or Flower. */
+            symbol?: string;
+            color?: boolean;
+        };
+        CreateSampleResponse: {
+            task_id: string;
         };
         CustomerExport: {
             account: components["schemas"]["ExportAccount"];
@@ -1611,6 +1645,7 @@ export interface components {
             /** Format: int64 */
             quantity?: number;
             shipping_zip?: string;
+            is_sample?: boolean;
             /** Format: date-time */
             reminder_sent_at?: string | null;
             /** Format: date-time */
@@ -1716,6 +1751,11 @@ export interface components {
             /** @description Unit price in cents. */
             unit_base_cost: number;
         };
+        SampleBusy: {
+            error: string;
+            /** @description Seconds to wait before trying again; also sent as the Retry-After header. */
+            retry_after: number;
+        };
         SavedCollage: {
             /** Format: uuid */
             id: string;
@@ -1791,6 +1831,8 @@ export interface components {
             /** Format: date-time */
             expires_at: string;
             requires_signin: boolean;
+            /** @description True for a sample built from our own photos: it can never be ordered. */
+            is_sample: boolean;
         };
         TaskPending: {
             message: string;
@@ -1820,6 +1862,7 @@ export interface components {
             /** Format: int64 */
             quantity?: number;
             shipping_zip?: string;
+            is_sample?: boolean;
             /** Format: date-time */
             reminder_sent_at?: string | null;
             /** Format: date-time */
@@ -3587,6 +3630,56 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    createSampleCollage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["CreateSampleRequest"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateSampleResponse"];
+                };
+            };
+            /** @description Invalid parameters; `error` says what was wrong. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Too many requests from this address or account; the `Retry-After` header says how many seconds to wait. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Detail"];
+                };
+            };
+            /** @description Too many builds are already waiting, or too many samples this hour; nothing was stored or queued. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SampleBusy"];
                 };
             };
         };
