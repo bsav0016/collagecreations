@@ -476,6 +476,288 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/collections/:
+    post:
+      operationId: createCollection
+      description: No sign-in. The response carries `manage_token` (the organizer's
+        secret; keep it only in the organizer's link) and `join_token` (what is shared
+        with contributors).
+      summary: Start a shared collection that people add photos to
+      tags:
+      - collections
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCollectionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CreateCollectionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CreateCollectionRequest'
+        required: true
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatedCollection'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Invalid parameters; `error` says what was wrong.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: Too many requests from this address or account; the `Retry-After`
+            header says how many seconds to wait.
+  /api/collections/join/{join_token}/:
+    get:
+      operationId: getCollection
+      summary: 'What a contributor sees: the title, the goal and how many photos there
+        are (never the photos)'
+      parameters:
+      - in: path
+        name: join_token
+        schema:
+          type: string
+        required: true
+      tags:
+      - collections
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Collection'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No such collection (or it was deleted).
+  /api/collections/join/{join_token}/photos/:
+    post:
+      operationId: addCollectionPhotos
+      description: Each photo is checked, turned upright, shrunk and stripped of location
+        data. A photo that is not an image, is too big, was already added or does
+        not fit is listed in `skipped` while the rest are kept.
+      summary: Add up to 10 photos to a collection
+      parameters:
+      - in: path
+        name: join_token
+        schema:
+          type: string
+        required: true
+      tags:
+      - collections
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AddCollectionPhotosRequest'
+        required: true
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AddedPhotos'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Nothing could be added; `error` says why.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No such collection (or it was deleted).
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The collection is closed.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: Too many requests from this address or account; the `Retry-After`
+            header says how many seconds to wait.
+  /api/collections/manage/{manage_token}/:
+    get:
+      operationId: getManagedCollection
+      summary: 'The organizer''s view: the details and the list of photos'
+      parameters:
+      - in: path
+        name: manage_token
+        schema:
+          type: string
+        required: true
+      tags:
+      - collections
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagedCollection'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No such collection (or it was deleted).
+    patch:
+      operationId: updateManagedCollection
+      summary: Change the title, message, goal, closing day, or close or reopen the
+        collection
+      parameters:
+      - in: path
+        name: manage_token
+        schema:
+          type: string
+        required: true
+      tags:
+      - collections
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUpdateCollectionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUpdateCollectionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUpdateCollectionRequest'
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagedCollection'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Invalid parameters; `error` says what was wrong.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No such collection (or it was deleted).
+    delete:
+      operationId: deleteManagedCollection
+      summary: Delete the collection and every photo in it
+      parameters:
+      - in: path
+        name: manage_token
+        schema:
+          type: string
+        required: true
+      tags:
+      - collections
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '204':
+          description: Deleted.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No such collection (or it was deleted).
+  /api/collections/manage/{manage_token}/photos/{photo_id}/:
+    get:
+      operationId: getManagedPhoto
+      summary: One photo of the collection, as a JPEG
+      parameters:
+      - in: path
+        name: manage_token
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: photo_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - collections
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          description: The JPEG file.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No such collection (or it was deleted).
+    delete:
+      operationId: deleteManagedPhoto
+      summary: Remove one photo from the collection
+      parameters:
+      - in: path
+        name: manage_token
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: photo_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - collections
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '204':
+          description: Removed.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No such collection (or it was deleted).
   /api/customer/collages/:
     get:
       operationId: customerSavedCollages
@@ -1942,6 +2224,20 @@ paths:
             of messages (or has `detail`).
 components:
   schemas:
+    AddCollectionPhotosRequest:
+      type: object
+      properties:
+        photos:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: Up to 10 files.
+        contributor_name:
+          type: string
+          description: Shown only to the organizer.
+      required:
+      - photos
     AddWhiteRequest:
       type: object
       properties:
@@ -1961,6 +2257,21 @@ components:
       required:
       - image
       - message
+    AddedPhotos:
+      type: object
+      properties:
+        added:
+          type: integer
+        photo_count:
+          type: integer
+        skipped:
+          type: array
+          items:
+            $ref: '#/components/schemas/SkippedPhoto'
+      required:
+      - added
+      - photo_count
+      - skipped
     AdminLoginRequest:
       type: object
       properties:
@@ -2091,6 +2402,52 @@ components:
       required:
       - error
       - retry_after
+    Collection:
+      type: object
+      properties:
+        title:
+          type: string
+        template:
+          type: string
+          description: guests, gift, memorial, team or other.
+        organizer_name:
+          type: string
+        message:
+          type: string
+        goal:
+          type: integer
+          description: How many photos the organizer is aiming for.
+        photo_count:
+          type: integer
+        is_open:
+          type: boolean
+          description: False once closed or past its closing day.
+        closes_on:
+          type: string
+          nullable: true
+          description: YYYY-MM-DD, or null.
+      required:
+      - closes_on
+      - goal
+      - is_open
+      - message
+      - organizer_name
+      - photo_count
+      - template
+      - title
+    CollectionPhotoInfo:
+      type: object
+      properties:
+        id:
+          type: integer
+        contributor_name:
+          type: string
+        added_at:
+          type: string
+      required:
+      - added_at
+      - contributor_name
+      - id
     Constants:
       type: object
       properties:
@@ -2185,6 +2542,25 @@ components:
           type: string
       required:
       - task_id
+    CreateCollectionRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 80
+        template:
+          type: string
+        organizer_name:
+          type: string
+        message:
+          type: string
+        goal:
+          type: integer
+        closes_on:
+          type: string
+          description: YYYY-MM-DD
+      required:
+      - title
     CreatePreviewRequest:
       type: object
       properties:
@@ -2251,6 +2627,57 @@ components:
           type: string
       required:
       - task_id
+    CreatedCollection:
+      type: object
+      properties:
+        title:
+          type: string
+        template:
+          type: string
+          description: guests, gift, memorial, team or other.
+        organizer_name:
+          type: string
+        message:
+          type: string
+        goal:
+          type: integer
+          description: How many photos the organizer is aiming for.
+        photo_count:
+          type: integer
+        is_open:
+          type: boolean
+          description: False once closed or past its closing day.
+        closes_on:
+          type: string
+          nullable: true
+          description: YYYY-MM-DD, or null.
+        join_token:
+          type: string
+          description: The contributors' link.
+        is_closed:
+          type: boolean
+        max_photos:
+          type: integer
+        photos:
+          type: array
+          items:
+            $ref: '#/components/schemas/CollectionPhotoInfo'
+        manage_token:
+          type: string
+      required:
+      - closes_on
+      - goal
+      - is_closed
+      - is_open
+      - join_token
+      - manage_token
+      - max_photos
+      - message
+      - organizer_name
+      - photo_count
+      - photos
+      - template
+      - title
     CustomerExport:
       type: object
       properties:
@@ -2598,6 +3025,54 @@ components:
       description: |-
         * `collage` - collage
         * `regular` - regular
+    ManagedCollection:
+      type: object
+      properties:
+        title:
+          type: string
+        template:
+          type: string
+          description: guests, gift, memorial, team or other.
+        organizer_name:
+          type: string
+        message:
+          type: string
+        goal:
+          type: integer
+          description: How many photos the organizer is aiming for.
+        photo_count:
+          type: integer
+        is_open:
+          type: boolean
+          description: False once closed or past its closing day.
+        closes_on:
+          type: string
+          nullable: true
+          description: YYYY-MM-DD, or null.
+        join_token:
+          type: string
+          description: The contributors' link.
+        is_closed:
+          type: boolean
+        max_photos:
+          type: integer
+        photos:
+          type: array
+          items:
+            $ref: '#/components/schemas/CollectionPhotoInfo'
+      required:
+      - closes_on
+      - goal
+      - is_closed
+      - is_open
+      - join_token
+      - max_photos
+      - message
+      - organizer_name
+      - photo_count
+      - photos
+      - template
+      - title
     MessageOnly:
       type: object
       properties:
@@ -3550,6 +4025,22 @@ components:
         source_order:
           type: integer
           nullable: true
+    PatchedUpdateCollectionRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        message:
+          type: string
+        organizer_name:
+          type: string
+        goal:
+          type: integer
+        closes_on:
+          type: string
+          nullable: true
+        is_closed:
+          type: boolean
     PaymentCreated:
       type: object
       properties:
@@ -3899,6 +4390,16 @@ components:
       required:
       - changed
       - settings
+    SkippedPhoto:
+      type: object
+      properties:
+        name:
+          type: string
+        error:
+          type: string
+      required:
+      - error
+      - name
     SupportTicket:
       type: object
       properties:

@@ -1,0 +1,295 @@
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { HelmetProvider } from "react-helmet-async";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { toastRef } from "../../../context/toastContext/toastContext";
+import { StartCollectionPage, KINDS } from "./startCollectionPage";
+import { JoinCollectionPage } from "./joinCollectionPage";
+import { ManageCollectionPage, MIN_PHOTOS, prepareTiles } from "./manageCollectionPage";
+import * as service from "../../../services/collectionService";
+import { COLLECT } from "./collectMeta";
+import { PUBLIC_ROUTES } from "../../../utils/seo";
+
+vi.mock("../../../layout/navBars/navBar", () => ({ default: () => <nav /> }));
+vi.mock("qrcode", () => ({ default: { toDataURL: vi.fn(async () => "data:image/png;base64,QR") } }));
+vi.mock("../../../utils/analytics", () => ({ trackEvent: vi.fn() }));
+vi.mock("../../../utils/collectionPhotos", async (original) => ({
+    ...(await original<typeof import("../../../utils/collectionPhotos")>()),
+    shrinkForUpload: vi.fn(async (file: File) => file),
+    squareTile: vi.fn(async () => new Blob(["tile"], { type: "image/png" })),
+}));
+const store = vi.hoisted(() => ({ storeSmallImages: vi.fn(async () => {}) }));
+vi.mock("../collageCreationPage/databaseUtils", async (original) => ({
+    ...(await original<typeof import("../collageCreationPage/databaseUtils")>()),
+    databaseUtils: () => store,
+}));
+vi.mock("../../../context/databaseContext", () => ({ useLocalDatabase: () => ({ setVariable: vi.fn(), loadVariable: vi.fn() }) }));
+vi.mock("../../../context/constantsContext", () => ({ useConstants: () => ({ constants: { PPI: 300 }, loaded: true }) }));
+vi.mock("../../../services/collectionService", async (original) => {
+    const real = await original<typeof import("../../../services/collectionService")>();
+    return {
+        ...real,
+        createCollection: vi.fn(), getCollection: vi.fn(), addPhotos: vi.fn(), getManagedCollection: vi.fn(), updateCollection: vi.fn(),
+        deleteCollection: vi.fn(), deletePhoto: vi.fn(),
+    };
+});
+
+const api = vi.mocked(service);
+import { trackEvent } from "../../../utils/analytics";
+
+const open = (path: string) =>
+    render(
+        <HelmetProvider>
+            <MemoryRouter initialEntries={[path]}>
+                <Routes>
+                    <Route path="/collect" element={<StartCollectionPage />} />
+                    <Route path="/collect/join/:token" element={<JoinCollectionPage />} />
+                    <Route path="/collect/manage/:token" element={<ManageCollectionPage />} />
+                    <Route path="/collage/:step" element={<p>The wizard</p>} />
+                </Routes>
+            </MemoryRouter>
+        </HelmetProvider>,
+    );
+
+const info = (over = {}) => ({ title: "Sam and Alex", template: "guests", organizer_name: "Sam", message: "Add your favorites!", goal: 50, photo_count: 3, is_open: true, closes_on: null, ...over });
+const photo = (id: number, name = "") => ({ id, contributor_name: name, added_at: "2026-12-02T10:00:00Z" });
+const managed = (photos = [photo(1, "Mia"), photo(2)], over = {}) => ({ ...info({ photo_count: photos.length }), join_token: "JOIN", is_closed: false, max_photos: 600, photos, ...over });
+const jpg = (name: string) => new File(["x"], name, { type: "image/jpeg" });
+const choose = (files: File[]) => fireEvent.change(screen.getByLabelText("Choose photos"), { target: { files } });
+
+beforeEach(() => {
+    vi.clearAllMocks();
+    window.localStorage.clear();
+    toastRef.current = vi.fn() as never;
+});
+
+describe("starting a collection", () => {
+    it("shows the four kinds, and a form only after one is chosen", () => {
+        open("/collect");
+        for (const kind of KINDS) expect(screen.getByRole("button", { name: new RegExp(kind.name) })).toBeTruthy();
+        expect(screen.queryByLabelText("Start a collection")).toBeNull();
+    });
+
+    it("fills the note and the goal from the chosen kind, and will not start without a name", () => {
+        open("/collect");
+        fireEvent.click(screen.getByRole("button", { name: /Surprise gift/ }));
+        expect((screen.getByLabelText(/A note for the people/) as HTMLTextAreaElement).value).toMatch(/surprise/i);
+        expect((screen.getByLabelText(/How many photos/) as HTMLInputElement).value).toBe("100");
+        expect((screen.getByRole("button", { name: "Start the collection" }) as HTMLButtonElement).disabled).toBe(true);
+    });
+
+    it("creates it, remembers it, counts it, and opens the organizer's page", async () => {
+        api.createCollection.mockResolvedValue({ ...managed([]), manage_token: "MANAGE" } as never);
+        api.getManagedCollection.mockResolvedValue(managed([]) as never);
+        open("/collect");
+        fireEvent.click(screen.getByRole("button", { name: /Wedding or party guests/ }));
+        fireEvent.change(screen.getByLabelText(/Name of the collection/), { target: { value: "  Sam and Alex  " } });
+        fireEvent.click(screen.getByRole("button", { name: "Start the collection" }));
+        await waitFor(() => expect(api.createCollection).toHaveBeenCalled());
+        expect(api.createCollection.mock.calls[0][0]).toMatchObject({ title: "Sam and Alex", template: "guests", goal: 300 });
+        expect(service.savedCollections()[0].manage_token).toBe("MANAGE");
+        expect(trackEvent).toHaveBeenCalledWith("collection_started", { kind: "guests" });
+        await waitFor(() => expect(api.getManagedCollection).toHaveBeenCalledWith("MANAGE"));
+    });
+
+    it("shows what the server said when it refuses, and lets them try again", async () => {
+        api.createCollection.mockRejectedValue(new service.CollectionError(400, "The photo goal must be between 10 and 600"));
+        open("/collect");
+        fireEvent.click(screen.getByRole("button", { name: /Team or group/ }));
+        fireEvent.change(screen.getByLabelText(/Name of the collection/), { target: { value: "Eagles" } });
+        fireEvent.click(screen.getByRole("button", { name: "Start the collection" }));
+        expect((await screen.findByRole("alert")).textContent).toMatch(/between 10 and 600/);
+        expect((screen.getByRole("button", { name: "Start the collection" }) as HTMLButtonElement).disabled).toBe(false);
+    });
+
+    it("lists the collections this browser already started", () => {
+        service.rememberCollection({ manage_token: "OLD", title: "Last year's party" });
+        open("/collect");
+        expect(screen.getByRole("link", { name: "Last year's party" }).getAttribute("href")).toBe("/collect/manage/OLD");
+    });
+
+    it("is listed for search engines with text inside the limits seo.ts checks", () => {
+        expect(PUBLIC_ROUTES.some((route) => route.path === COLLECT.path)).toBe(true);
+        expect(COLLECT.title.length).toBeLessThanOrEqual(70);
+        expect(COLLECT.description.length).toBeLessThanOrEqual(170);
+    });
+});
+
+describe("a contributor adding photos", () => {
+    beforeEach(() => {
+        api.getCollection.mockResolvedValue(info() as never);
+    });
+
+    it("sees who is asking, the note and the progress, and the page is kept out of search results", async () => {
+        open("/collect/join/JOIN");
+        expect(await screen.findByRole("heading", { name: "Sam and Alex" })).toBeTruthy();
+        expect(screen.getByText("from Sam")).toBeTruthy();
+        expect(screen.getByText("Add your favorites!")).toBeTruthy();
+        expect(screen.getByText("3 of 50 photos added")).toBeTruthy();
+        await waitFor(() => expect(document.head.querySelector('meta[name="robots"]')?.getAttribute("content")).toContain("noindex"));
+    });
+
+    it("sends the photos five at a time with their name, then says thank you and moves the count", async () => {
+        api.addPhotos.mockResolvedValueOnce({ added: 5, skipped: [], photo_count: 8 } as never).mockResolvedValueOnce({ added: 2, skipped: [], photo_count: 10 } as never);
+        open("/collect/join/JOIN");
+        await screen.findByRole("heading", { name: "Sam and Alex" });
+        fireEvent.change(screen.getByLabelText(/Your name/), { target: { value: "Mia" } });
+        choose(Array.from({ length: 7 }, (_, i) => jpg(`p${i}.jpg`)));
+        expect(await screen.findByText(/7 photos were added/)).toBeTruthy();
+        expect(api.addPhotos.mock.calls.map((c) => [c[0], c[1].length, c[2]])).toEqual([["JOIN", 5, "Mia"], ["JOIN", 2, "Mia"]]);
+        expect(screen.getByText("10 of 50 photos added")).toBeTruthy();
+        expect(window.localStorage.getItem("cc.contributor")).toBe("Mia");
+        expect(trackEvent).toHaveBeenCalledWith("collection_photos_added", { photos: 7 });
+    });
+
+    it("remembers the name for next time", async () => {
+        window.localStorage.setItem("cc.contributor", "Leo");
+        open("/collect/join/JOIN");
+        await screen.findByRole("heading", { name: "Sam and Alex" });
+        expect((screen.getByLabelText(/Your name/) as HTMLInputElement).value).toBe("Leo");
+    });
+
+    it("says which photos were skipped and why, and does not send a file that is not a photo", async () => {
+        api.addPhotos.mockResolvedValue({ added: 1, skipped: [{ name: "b.jpg", error: "That photo was already added" }], photo_count: 4 } as never);
+        open("/collect/join/JOIN");
+        await screen.findByRole("heading", { name: "Sam and Alex" });
+        choose([jpg("a.jpg"), jpg("b.jpg"), new File(["x"], "notes.pdf", { type: "application/pdf" })]);
+        expect(await screen.findByText(/Your photo was added/)).toBeTruthy();
+        expect(screen.getByText(/b.jpg: That photo was already added/)).toBeTruthy();
+        expect(screen.getByText(/notes.pdf is not a photo/)).toBeTruthy();
+        expect(api.addPhotos.mock.calls[0][1]).toHaveLength(2);
+    });
+
+    it("stops and shows the closed message when the organizer closed it meanwhile", async () => {
+        api.addPhotos.mockRejectedValue(new service.CollectionError(409, "This collection is closed, so it is not taking more photos."));
+        open("/collect/join/JOIN");
+        await screen.findByRole("heading", { name: "Sam and Alex" });
+        choose(Array.from({ length: 8 }, (_, i) => jpg(`p${i}.jpg`)));
+        expect(await screen.findByText(/This collection is closed, so it is not taking any more photos/)).toBeTruthy();
+        expect(api.addPhotos).toHaveBeenCalledTimes(1);   // the second batch was never sent
+        expect(screen.queryByRole("button", { name: "Add photos" })).toBeNull();
+    });
+
+    it("keeps going with the next batch when the server refused one", async () => {
+        api.addPhotos.mockRejectedValueOnce(new service.CollectionError(400, "That file is not an image we can read"))
+            .mockResolvedValueOnce({ added: 2, skipped: [], photo_count: 5 } as never);
+        open("/collect/join/JOIN");
+        await screen.findByRole("heading", { name: "Sam and Alex" });
+        choose(Array.from({ length: 7 }, (_, i) => jpg(`p${i}.jpg`)));
+        expect(await screen.findByText(/2 photos were added/)).toBeTruthy();
+        expect(screen.getByText(/not an image we can read/)).toBeTruthy();
+    });
+
+    it("stops and says so when the connection fails", async () => {
+        api.addPhotos.mockRejectedValue(new service.CollectionError(0, "Could not reach the server. Check your connection and try again."));
+        open("/collect/join/JOIN");
+        await screen.findByRole("heading", { name: "Sam and Alex" });
+        choose([jpg("a.jpg")]);
+        expect((await screen.findByRole("alert")).textContent).toMatch(/Could not reach the server/);
+    });
+
+    it("has no add button on a collection that is already closed", async () => {
+        api.getCollection.mockResolvedValue(info({ is_open: false }) as never);
+        open("/collect/join/JOIN");
+        expect(await screen.findByText(/is closed, so it is not taking any more photos/)).toBeTruthy();
+        expect(screen.queryByRole("button", { name: "Add photos" })).toBeNull();
+    });
+
+    it("says it could not find a collection that does not exist", async () => {
+        api.getCollection.mockRejectedValue(new service.CollectionError(404, "gone"));
+        open("/collect/join/NOPE");
+        expect(await screen.findByText(/could not find that collection/)).toBeTruthy();
+    });
+});
+
+describe("the organizer's page", () => {
+    beforeEach(() => {
+        api.getManagedCollection.mockResolvedValue(managed() as never);
+        vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, blob: async () => new Blob(["p"]) }) as unknown as Response));
+    });
+
+    it("shows the link to share, its QR code, every photo and the progress, and remembers the collection", async () => {
+        open("/collect/manage/MANAGE");
+        expect(await screen.findByRole("heading", { name: "Sam and Alex" })).toBeTruthy();
+        expect((screen.getByLabelText("Link for contributors") as HTMLInputElement).value).toMatch(/\/collect\/join\/JOIN$/);
+        expect((await screen.findAllByAltText("QR code that opens the link"))[0].getAttribute("src")).toContain("QR");
+        expect(screen.getByAltText("Added by Mia")).toBeTruthy();
+        expect(screen.getByText("2 of 50 photos")).toBeTruthy();
+        expect(service.savedCollections()[0]).toEqual({ manage_token: "MANAGE", title: "Sam and Alex" });
+    });
+
+    it("removes a photo the organizer does not want and reloads the list", async () => {
+        api.deletePhoto.mockResolvedValue(undefined as never);
+        open("/collect/manage/MANAGE");
+        await screen.findByRole("heading", { name: "Sam and Alex" });
+        api.getManagedCollection.mockResolvedValue(managed([photo(2)]) as never);
+        fireEvent.click(screen.getByRole("button", { name: "Remove photo 1" }));
+        await waitFor(() => expect(api.deletePhoto).toHaveBeenCalledWith("MANAGE", 1));
+        await waitFor(() => expect(screen.queryByAltText("Added by Mia")).toBeNull());
+    });
+
+    it("closes and reopens the collection", async () => {
+        api.updateCollection.mockResolvedValue(managed([photo(1)], { is_closed: true, is_open: false }) as never);
+        open("/collect/manage/MANAGE");
+        await screen.findByRole("heading", { name: "Sam and Alex" });
+        fireEvent.click(screen.getByRole("button", { name: "Stop taking photos" }));
+        await waitFor(() => expect(api.updateCollection).toHaveBeenCalledWith("MANAGE", { is_closed: true }));
+        expect(await screen.findByRole("button", { name: "Take photos again" })).toBeTruthy();
+    });
+
+    it("will not make a collage from fewer photos than the builder needs", async () => {
+        open("/collect/manage/MANAGE");
+        await screen.findByRole("heading", { name: "Sam and Alex" });
+        const button = screen.getByRole("button", { name: "Make a collage with these photos" }) as HTMLButtonElement;
+        expect(button.disabled).toBe(true);
+        expect(screen.getByText(new RegExp(`at least ${MIN_PHOTOS} photos`))).toBeTruthy();
+    });
+
+    it("cuts every photo into a tile, hands them to the builder and opens its first step", async () => {
+        api.getManagedCollection.mockResolvedValue(managed(Array.from({ length: 6 }, (_, i) => photo(i + 1))) as never);
+        open("/collect/manage/MANAGE");
+        await screen.findByRole("heading", { name: "Sam and Alex" });
+        fireEvent.click(screen.getByRole("button", { name: "Make a collage with these photos" }));
+        expect(await screen.findByText("The wizard")).toBeTruthy();
+        expect(store.storeSmallImages).toHaveBeenCalledTimes(1);
+        expect((store.storeSmallImages.mock.calls[0] as unknown as string[][])[0]).toHaveLength(6);
+        expect(trackEvent).toHaveBeenCalledWith("collection_sent_to_builder", { photos: 6 });
+    });
+
+    it("deletes the whole collection only after the organizer confirms", async () => {
+        api.deleteCollection.mockResolvedValue(undefined as never);
+        open("/collect/manage/MANAGE");
+        await screen.findByRole("heading", { name: "Sam and Alex" });
+        fireEvent.click(screen.getByRole("button", { name: "Delete this collection" }));
+        expect(api.deleteCollection).not.toHaveBeenCalled();
+        const [message, , confirm] = (toastRef.current as unknown as ReturnType<typeof vi.fn>).mock.calls[0] as [string, string, () => void];
+        expect(message).toMatch(/cannot be undone/);
+        confirm();
+        await waitFor(() => expect(api.deleteCollection).toHaveBeenCalledWith("MANAGE"));
+        await waitFor(() => expect(service.savedCollections()).toEqual([]));
+    });
+
+    it("says the collection is gone when the link is wrong or it was deleted", async () => {
+        api.getManagedCollection.mockRejectedValue(new service.CollectionError(404, "gone"));
+        open("/collect/manage/NOPE");
+        expect(await screen.findByText(/could not find that collection/)).toBeTruthy();
+    });
+});
+
+describe("getting the photos ready for the builder", () => {
+    it("fetches them all, keeps them in order and reports progress", async () => {
+        const seen: string[] = [];
+        const fetchPhoto = vi.fn(async (url: RequestInfo | URL) => { seen.push(String(url)); return { ok: true, blob: async () => new Blob([String(url)]) } as Response; });
+        const done = vi.fn();
+        const tiles = await prepareTiles(["a", "b", "c", "d", "e", "f", "g"], 300, done, fetchPhoto as unknown as typeof fetch);
+        expect(tiles).toHaveLength(7);
+        expect(new Set(tiles).size).toBe(7);
+        expect(done).toHaveBeenLastCalledWith(7);
+    });
+
+    it("fails, rather than build a collage with a missing photo, when one cannot be loaded", async () => {
+        const fetchPhoto = vi.fn(async (url: RequestInfo | URL) => ({ ok: String(url) !== "b", blob: async () => new Blob(["x"]) }) as Response);
+        await expect(prepareTiles(["a", "b", "c"], 300, undefined, fetchPhoto as unknown as typeof fetch)).rejects.toThrow(/could not be loaded/);
+    });
+});
+
