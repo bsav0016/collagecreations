@@ -4,6 +4,7 @@ import { Helmet } from "react-helmet-async";
 import NavBar from "../../../layout/navBars/navBar";
 import Footer from "../../../layout/footer/footer";
 import GeneralButton from "../../../components/generalButton/generalButton";
+import buddy from "../../../assets/examples/buddy.webp";
 import forever from "../../../assets/examples/forever.webp";
 import gift from "../../../assets/examples/gift.webp";
 import heart from "../../../assets/examples/heart.webp";
@@ -11,8 +12,10 @@ import heartRed from "../../../assets/examples/heart-red.webp";
 import joy from "../../../assets/examples/joy.webp";
 import love from "../../../assets/examples/love.webp";
 import merryChristmas from "../../../assets/examples/merry-christmas.webp";
+import paw from "../../../assets/examples/paw.webp";
 import proud from "../../../assets/examples/proud.webp";
 import us from "../../../assets/examples/us.webp";
+import whiskers from "../../../assets/examples/whiskers.webp";
 import { EXAMPLE_PRESETS, useStartFromPreset } from "../collageCreationPage/presets";
 import { SITE_URL } from "../../../utils/seo";
 import { GIFTS_HUB, OCCASIONS, type ExampleName, type Occasion } from "./occasions";
@@ -29,6 +32,9 @@ export const EXAMPLE_IMAGES: Record<ExampleName, { src: string; alt: string }> =
     gift: { src: gift, alt: "The word Gift made of hundreds of small photos" },
     joy: { src: joy, alt: "The word Joy made of hundreds of small photos" },
     us: { src: us, alt: "The word Us made of hundreds of small photos" },
+    buddy: { src: buddy, alt: "The name Buddy made of hundreds of small photos of dogs and cats" },
+    whiskers: { src: whiskers, alt: "The name Whiskers made of hundreds of small photos of cats and dogs" },
+    paw: { src: paw, alt: "A paw print made of hundreds of small photos" },
 };
 
 // Occasions with a deadline note, and the last print day for each (null: promise nothing about printing).
@@ -81,7 +87,7 @@ function DeliveryNote({ printBy }: { printBy: string | null }) {
 /** What the button starts with, in words: "Merry Christmas" or a heart. */
 export function presetLabel(example: ExampleName): string {
     const preset = EXAMPLE_PRESETS[example];
-    return preset.text ? `“${preset.text}”` : "a heart";
+    return preset.text ? `“${preset.text}”` : preset.symbol === "Paw" ? "a paw print" : "a heart";
 }
 
 export function OccasionPage({ occasion }: { occasion: Occasion }): React.ReactElement {

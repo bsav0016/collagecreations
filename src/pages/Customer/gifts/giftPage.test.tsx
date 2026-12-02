@@ -2,7 +2,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { EXAMPLE_IMAGES, GiftsHubPage, OccasionPage } from "./giftPage";
+import { EXAMPLE_IMAGES, GiftsHubPage, OccasionPage, presetLabel } from "./giftPage";
 import { GIFTS_HUB, OCCASIONS } from "./occasions";
 import { PUBLIC_ROUTES } from "../../../utils/seo";
 import { EXAMPLE_PRESETS } from "../collageCreationPage/presets";
@@ -108,6 +108,17 @@ describe("an occasion page", () => {
     it("says a heart for the pages whose example is the heart", () => {
         open(<OccasionPage occasion={memorial} />);
         expect(screen.getByText(/Starts with a heart\./)).toBeTruthy();
+    });
+
+    it("has a pets page whose button starts with Buddy, and a paw print says so in words", () => {
+        const pets = OCCASIONS.find((o) => o.path === "gifts/pets")!;
+        expect(pets.example).toBe("buddy");
+        open(<OccasionPage occasion={pets} />);
+        expect(screen.getByText(/Starts with \u201cBuddy\u201d\./)).toBeTruthy();
+        fireEvent.click(screen.getAllByRole("button", { name: "Start your collage" })[0]);
+        expect(startMock).toHaveBeenCalledWith(EXAMPLE_PRESETS.buddy);
+        expect(presetLabel("paw")).toBe("a paw print");
+        expect(presetLabel("heart")).toBe("a heart");
     });
 
     it("has a start preset for every occasion's example", () => {

@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import heart from "../../../assets/symbols/Heart.jpg";
+import paw from "../../../assets/symbols/Paw.jpg";
 import { useLocalDatabase } from "../../../context/databaseContext";
 import { CollageCreationType } from "./enums/collageCreationType";
 import { CollageCreationStep } from "./enums/collageCreationStep";
@@ -13,12 +14,14 @@ export interface Preset {
     type: CollageCreationType.Text | CollageCreationType.Symbol;
     /** The word or words for a text collage. */
     text?: string;
-    /** The symbol for a symbol collage (only the heart is offered from examples). */
-    symbol?: "Heart";
+    /** The symbol for a symbol collage (examples offer the heart and the paw print). */
+    symbol?: "Heart" | "Paw";
 }
 
 const words = (text: string): Preset => ({ type: CollageCreationType.Text, text });
 const HEART: Preset = { type: CollageCreationType.Symbol, symbol: "Heart" };
+const PAW: Preset = { type: CollageCreationType.Symbol, symbol: "Paw" };
+const SYMBOL_PICTURES = { Heart: heart, Paw: paw };
 
 /** Every example picture's preset; the keys are the picture names under src/assets/examples. */
 export const EXAMPLE_PRESETS = {
@@ -30,8 +33,11 @@ export const EXAMPLE_PRESETS = {
     forever: words("Forever"),
     gift: words("Gift"),
     love: words("Love"),
+    buddy: words("Buddy"),
+    whiskers: words("Whiskers"),
     heart: HEART,
     "heart-red": HEART,
+    paw: PAW,
 } satisfies Record<string, Preset>;
 
 export type PresetKey = keyof typeof EXAMPLE_PRESETS;
@@ -49,7 +55,7 @@ export async function applyPreset(preset: Preset, db: Db): Promise<void> {
         await store.storeOutputText(preset.text);
         await db.deleteVariable(STORAGE_KEYS.outputSymbol);
     } else if (preset.symbol) {
-        await store.storeOutputSymbol({ text: preset.symbol, image: heart });
+        await store.storeOutputSymbol({ text: preset.symbol, image: SYMBOL_PICTURES[preset.symbol] });
         await db.deleteVariable(STORAGE_KEYS.outputText);
     }
     // the light/dark grid and the main image belong to the old word or shape

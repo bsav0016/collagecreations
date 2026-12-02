@@ -3,7 +3,7 @@
 // shape of a photo (black and white), a word (colour or black and white) or a symbol; it comes as a download or a print.
 
 /** Which example picture a page shows (src/assets/examples/<name>.webp, chosen in giftPage.tsx; kept as a name so this file never imports an image). */
-export type ExampleName = 'merry-christmas' | 'heart-red' | 'heart' | 'forever' | 'proud' | 'love' | 'gift' | 'joy' | 'us';
+export type ExampleName = 'merry-christmas' | 'heart-red' | 'heart' | 'forever' | 'proud' | 'love' | 'gift' | 'joy' | 'us' | 'buddy' | 'whiskers' | 'paw';
 
 export interface Occasion {
     /** The path without slashes: "gifts/christmas". */
@@ -248,6 +248,24 @@ export const OCCASIONS: Occasion[] = [
             { title: 'A gift from the family', text: 'Each relative sends a photo of themselves, so the baby can see who is who.' },
         ],
         tip: 'Ask for photos before the baby arrives, then add the first pictures after. A download makes it easy to print once you have all of them.',
+    },
+    {
+        path: 'gifts/pets',
+        example: 'buddy',
+        name: 'Pets',
+        title: 'Photo Collage Gift for Pet Lovers, Made of Pet Photos',
+        description:
+            'A collage of your dog or cat: their name, a paw print or a heart built from hundreds of your pet photos. A gift for pet lovers, as a print or an instant download.',
+        heading: 'A gift for people who love their pets',
+        intro:
+            'Your phone is full of them: the zoomies, the sleeping in strange places, the first day home. Turn those pictures into one collage of their name or a paw print.',
+        ideas: [
+            { title: 'Their name', text: 'Buddy, Whiskers, Luna or Max, spelled out in hundreds of photos of them.' },
+            { title: 'A paw print', text: 'A paw print filled with every walk, nap and birthday treat.' },
+            { title: 'A heart for the whole pack', text: 'Dogs, cats and the people who feed them, in one heart.' },
+            { title: 'A gift for a pet owner', text: 'Ask friends and family for their favorite photos of the pet and give one collage with all of them.' },
+        ],
+        tip: 'Scroll back through your phone for the silly ones. A mix of close-ups and wide shots makes the finished collage richer, and every extra photo helps.',
     },
     {
         path: 'gifts/pet-memorial',

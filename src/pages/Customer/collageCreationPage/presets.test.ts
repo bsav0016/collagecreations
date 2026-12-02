@@ -49,10 +49,21 @@ describe("starting from an example", () => {
         expect(db.data.get(STORAGE_KEYS.outputSize)).toBe(3);
     });
 
-    it("has a preset for every example picture, each with a word or the heart", () => {
+    it("saves the paw print and its own picture, and clears a word chosen earlier", async () => {
+        const db = fakeDb();
+        db.data.set(STORAGE_KEYS.outputText, "Joy");
+        await applyPreset(EXAMPLE_PRESETS.paw, db);
+        const saved = db.data.get(STORAGE_KEYS.outputSymbol) as { text: string; image: string };
+        expect(saved.text).toBe("Paw");
+        expect(saved.image).toContain("Paw");   // not the heart picture
+        expect(db.data.get(STORAGE_KEYS.type)).toBe(CollageCreationType.Symbol);
+        expect(db.data.has(STORAGE_KEYS.outputText)).toBe(false);
+    });
+
+    it("has a preset for every example picture, each with a word, the heart or the paw print", () => {
         for (const [name, preset] of Object.entries(EXAMPLE_PRESETS)) {
             const hasWord = preset.type === CollageCreationType.Text && Boolean(preset.text?.trim());
-            const hasSymbol = preset.type === CollageCreationType.Symbol && preset.symbol === "Heart";
+            const hasSymbol = preset.type === CollageCreationType.Symbol && (preset.symbol === "Heart" || preset.symbol === "Paw");
             expect(hasWord || hasSymbol, name).toBe(true);
         }
     });
