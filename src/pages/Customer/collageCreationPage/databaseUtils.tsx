@@ -177,3 +177,16 @@ export const databaseUtils = (
         }
     }
 });
+
+/** The keys the wizard keeps its choices under, for code that has to clear some of them (see presets.ts). */
+export const STORAGE_KEYS = {
+    type: typeString,
+    outputSize: outputSizeString,
+    outputText: outputTextString,
+    outputSymbol: outputSymbolString,
+    smallImageSize: smallImageSizeString,
+    lightDarkArray: lightDarkArrayString,
+    color: colorString,
+    mainImage: mainImageString,
+    smallImages: smallImagesString,
+};

@@ -39,6 +39,23 @@ export function analyticsScript(config: AnalyticsConfig): AnalyticsScript | null
     return { src, attributes };
 }
 
+/**
+ * Lets the owner leave their own visits out of the numbers: open the site once with ?analytics=off in a browser and that browser
+ * stops being counted (this sets Umami's own opt-out flag, which the script checks); ?analytics=on turns counting back on.
+ * Returns what it did, or null when the address has no such switch. Storage can be blocked, so this never throws.
+ */
+export function applyAnalyticsSwitch(search: string, storage?: Pick<Storage, 'setItem' | 'removeItem'>): 'off' | 'on' | null {
+    const value = new URLSearchParams(search).get('analytics');
+    if (value !== 'off' && value !== 'on') return null;
+    try {
+        if (value === 'off') storage?.setItem('umami.disabled', '1');
+        else storage?.removeItem('umami.disabled');
+    } catch {
+        // private mode or blocked storage: nothing to do
+    }
+    return value;
+}
+
 /** Adds the script to the page once. Returns whether it did. */
 export function installAnalytics(config: AnalyticsConfig, doc: Document = document): boolean {
     const script = analyticsScript(config);

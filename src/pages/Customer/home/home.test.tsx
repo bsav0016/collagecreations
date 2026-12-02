@@ -1,0 +1,55 @@
+import { MemoryRouter } from "react-router-dom";
+import { HelmetProvider } from "react-helmet-async";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import Home from "./home";
+
+vi.mock("../../../layout/navBars/navBar", () => ({ default: () => <nav /> }));
+vi.mock("../../../layout/footer/footer", () => ({ default: () => <footer /> }));
+vi.mock("../../../components/seasonBanner/seasonBanner", () => ({ SeasonBanner: () => null }));
+vi.mock("../../../context/databaseContext", () => ({ useLocalDatabase: () => ({ setVariable: vi.fn(), loadVariable: vi.fn(), deleteVariable: vi.fn() }) }));
+
+const open = () =>
+    render(
+        <HelmetProvider>
+            <MemoryRouter>
+                <Home />
+            </MemoryRouter>
+        </HelmetProvider>,
+    );
+
+describe("the home page", () => {
+    it("tells a visitor they need just 5 photos, with a short, plain first screen", () => {
+        open();
+        expect(screen.getByText("You need just 5 of your own photos to start.")).toBeTruthy();
+        const hero = screen.getByRole("heading", { level: 1 }).parentElement!;
+        expect(hero.textContent!.length).toBeLessThan(400);
+        expect(document.body.textContent).not.toContain("high-resolution mosaic");
+    });
+
+    it("shows the tappable examples right after the first screen and before the three choices", () => {
+        open();
+        const strip = document.querySelector('section[aria-label="Example collages"]')!;
+        const choices = screen.getByText("Choose Your Collage Type").closest("section")!;
+        expect(strip).toBeTruthy();
+        expect(strip.compareDocumentPosition(choices) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it("lists the three choices in the same words and order as the builder, Words first, with limits under Details", () => {
+        open();
+        const tabs = screen.getAllByRole("button", { pressed: false }).concat(screen.getAllByRole("button", { pressed: true })).map((b) => b.textContent);
+        for (const label of ["Words", "Symbols", "Photos"]) expect(tabs).toContain(label);
+        const choices = screen.getByText("Choose Your Collage Type").closest("section")!;
+        const titles = within(choices).getAllByText(/^(Words|A symbol|A photo)$/).map((el) => el.textContent);
+        expect(titles).toEqual(["Words", "A symbol", "A photo"]);
+        expect(document.querySelectorAll("details")).toHaveLength(3);
+        expect(document.body.textContent).not.toContain("Considerations");
+    });
+
+    it("keeps the words example selected at first, and switching the tab changes the picture", () => {
+        open();
+        expect(screen.getByAltText("Words collage example")).toBeTruthy();
+        fireEvent.click(screen.getByRole("button", { name: "Photos" }));
+        expect(screen.getByAltText("A photo collage example")).toBeTruthy();
+    });
+});

@@ -5,7 +5,7 @@ import './index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
 import { ANALYTICS_PROVIDER, ANALYTICS_SITE_ID, ANALYTICS_SRC, SENTRY_DSN } from './utils/constants/constants';
-import { installAnalytics } from './utils/analytics';
+import { applyAnalyticsSwitch, installAnalytics } from './utils/analytics';
 
 if (SENTRY_DSN) {
   Sentry.init({
@@ -15,6 +15,8 @@ if (SENTRY_DSN) {
 }
 
 if (import.meta.env.PROD) {
+  // before the counter loads, so the very first visit with ?analytics=off is already left out
+  applyAnalyticsSwitch(window.location.search, (() => { try { return window.localStorage; } catch { return undefined; } })());
   installAnalytics({ provider: ANALYTICS_PROVIDER, siteId: ANALYTICS_SITE_ID, src: ANALYTICS_SRC });
 }
 

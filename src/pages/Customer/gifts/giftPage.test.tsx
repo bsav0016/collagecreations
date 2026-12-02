@@ -1,10 +1,16 @@
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { EXAMPLE_IMAGES, GiftsHubPage, OccasionPage } from "./giftPage";
 import { GIFTS_HUB, OCCASIONS } from "./occasions";
 import { PUBLIC_ROUTES } from "../../../utils/seo";
+import { EXAMPLE_PRESETS } from "../collageCreationPage/presets";
+
+const startMock = vi.hoisted(() => vi.fn());
+vi.mock("../collageCreationPage/presets", async (original) => ({ ...(await original<typeof import("../collageCreationPage/presets")>()), useStartFromPreset: () => startMock }));
+
+beforeEach(() => startMock.mockClear());
 
 vi.mock("../../../layout/navBars/navBar", () => ({ default: () => <nav /> }));
 const deadline = vi.hoisted(() => ({ value: null as string | null, valentines: null as string | null }));
@@ -80,12 +86,32 @@ describe("an occasion page", () => {
         expect(screen.queryByAltText("A word made of many small photos")).toBeNull();
     });
 
-    it("shows the heading, the ideas and a start button that opens the wizard", async () => {
+    it("shows the heading and the ideas, and both start buttons start the builder with the page's example", () => {
         open(<OccasionPage occasion={memorial} />);
         expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(memorial.heading);
         for (const idea of memorial.ideas) expect(screen.getByText(idea.title)).toBeTruthy();
+        const buttons = screen.getAllByRole("button", { name: "Start your collage" });
+        expect(buttons).toHaveLength(2);
+        fireEvent.click(buttons[0]);
+        fireEvent.click(buttons[1]);
+        expect(startMock).toHaveBeenCalledTimes(2);
+        expect(startMock).toHaveBeenCalledWith(EXAMPLE_PRESETS[memorial.example]);
+    });
+
+    it("says what the builder will start with, so the visitor knows they can change it", () => {
+        open(<OccasionPage occasion={christmas} />);
+        expect(screen.getByText(/Starts with “Merry Christmas”\. You can change it in the next steps\./)).toBeTruthy();
         fireEvent.click(screen.getAllByRole("button", { name: "Start your collage" })[0]);
-        expect(await screen.findByText("The wizard")).toBeTruthy();
+        expect(startMock).toHaveBeenCalledWith(EXAMPLE_PRESETS["merry-christmas"]);
+    });
+
+    it("says a heart for the pages whose example is the heart", () => {
+        open(<OccasionPage occasion={memorial} />);
+        expect(screen.getByText(/Starts with a heart\./)).toBeTruthy();
+    });
+
+    it("has a start preset for every occasion's example", () => {
+        for (const o of OCCASIONS) expect(EXAMPLE_PRESETS[o.example], o.path).toBeTruthy();
     });
 
     it("links back to all gift ideas", async () => {

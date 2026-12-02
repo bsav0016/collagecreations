@@ -1,6 +1,3 @@
-import imageCollage from "../../../assets/exampleImageCollage.png";
-import textCollage from "../../../assets/exampleTextCollage.png";
-import symbolCollage from "../../../assets/exampleSymbolCollage.png";
 import NavBar from "../../../layout/navBars/navBar";
 import { SeasonBanner } from "../../../components/seasonBanner/seasonBanner";
 import { ExampleStrip } from "../../../components/exampleStrip/exampleStrip";
@@ -11,6 +8,7 @@ import { Helmet } from "react-helmet-async";
 import { CollageCreationType } from "../collageCreationPage/enums/collageCreationType";
 import { CollageCreationStep } from "../collageCreationPage/enums/collageCreationStep";
 import { CollageTypeCard } from "../../../components/collageTypeCard/collageTypeCard";
+import { COLLAGE_TYPE_OPTIONS } from "../collageCreationPage/steps/selectTypeStep/selectTypeStep";
 import { ZoomableImage } from "../../../components/zoomableImage/zoomableImage";
 import GeneralButton from "../../../components/generalButton/generalButton";
 import { IS_DESKTOP } from "../../../utils/constants/constants";
@@ -32,45 +30,20 @@ function Home() {
   const [heroType, setHeroType] = useState<CollageCreationType>(CollageCreationType.Text);
   const navigate = useNavigate();
 
-  const collageOptions: CollageOption[] = [
-    {
-      title: "Custom Symbol Collage",
-      heroLabel: "Symbols",
-      description: "Create with symbols",
-      type: CollageCreationType.Symbol,
-      image: symbolCollage,
-      considerations: [
-        "Similar considerations as text collage",
-        "There are a limited number of symbols to choose from",
-        "You may request custom symbol if you do not like the options",
-      ],
-    },
-    {
-      title: "Custom Image Collage",
-      heroLabel: "Photos",
-      description: "Create with photos",
-      type: CollageCreationType.Image,
-      image: imageCollage,
-      considerations: [
-        "Only black and white",
-        'You cannot select the small image size (0.3" x 0.3")',
-        'Output image must be 24" x 24" or larger',
-        "Most unique",
-      ],
-    },
-    {
-      title: "Custom Text Collage",
-      heroLabel: "Words",
-      description: "Create with words",
-      type: CollageCreationType.Text,
-      image: textCollage,
-      considerations: [
-        "Can output in black and white or color",
-        "Can use small, medium, or large image sizes in step 2",
-        'Output image must be 12" x 12" or greater',
-      ],
-    },
-  ];
+  // The same words as step 1 of the builder, so a visitor sees one set of choices, in the same order (Words first).
+  const HERO_LABELS: Record<CollageCreationType, string> = {
+    [CollageCreationType.Text]: "Words",
+    [CollageCreationType.Symbol]: "Symbols",
+    [CollageCreationType.Image]: "Photos",
+  };
+  const collageOptions: CollageOption[] = COLLAGE_TYPE_OPTIONS.map((option) => ({
+    title: option.title,
+    heroLabel: HERO_LABELS[option.type],
+    description: option.summary,
+    type: option.type,
+    image: option.image,
+    considerations: option.details,
+  }));
 
   const heroOption = collageOptions.find((option) => option.type === heroType) ?? collageOptions[0];
 
@@ -130,7 +103,7 @@ function Home() {
         <SeasonBanner />
         <main className="flex-col items-center justify-center">
           {/* Hero */}
-          <section className="relative bg-muted/40 pt-10 pb-20 md:pt-16 md:pb-28">
+          <section className="relative bg-muted/40 pt-8 pb-10 md:pt-16 md:pb-14">
             <div className="mx-auto max-w-6xl px-4">
               <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
                 <div className="text-center lg:text-left">
@@ -140,13 +113,12 @@ function Home() {
                   >
                     Collage Creations
                   </p>
-                  <h1 className="mt-2 text-4xl md:text-5xl font-bold tracking-tight text-foreground">
+                  <h1 className="mt-2 text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-foreground">
                     Turn Hundreds of Photos Into One Stunning Collage
                   </h1>
                   <p className="mt-4 text-lg text-muted-foreground max-w-xl mx-auto lg:mx-0">
-                    Upload your favorite pictures and we'll arrange them into a single
-                    high-resolution mosaic — shaped as a photo, word, or symbol. Zoom in
-                    and every picture is still there.
+                    Spell a word, a name or a heart with your own pictures. Zoom in and
+                    every picture is still there.
                   </p>
                   <div className="mt-8 flex justify-center lg:justify-start">
                     <GeneralButton
@@ -157,6 +129,9 @@ function Home() {
                       fullWidth={false}
                     />
                   </div>
+                  <p className="mt-3 text-sm text-muted-foreground">
+                    You need just 5 of your own photos to start.
+                  </p>
                 </div>
 
                 <div>
@@ -180,7 +155,7 @@ function Home() {
                   </div>
                   <ZoomableImage
                     src={heroOption.image}
-                    alt={`Example of a ${heroOption.title.toLowerCase()}`}
+                    alt={`${heroOption.title} collage example`}
                     className="max-w-xl mx-auto lg:max-w-none"
                   />
                   {IS_DESKTOP && (
@@ -193,8 +168,11 @@ function Home() {
             </div>
           </section>
 
+          {/* Examples: tap one to start a collage like it */}
+          <ExampleStrip />
+
           {/* Type picker */}
-          <section className="relative z-10 -mt-12 md:-mt-16 text-center px-4 pb-4">
+          <section className="relative z-10 text-center px-4 pb-4">
             <h2 className="text-2xl font-bold text-foreground">Choose Your Collage Type</h2>
             <p className="text-muted-foreground mt-1 mb-8">
               Every collage starts with one of these three building blocks.
@@ -210,24 +188,21 @@ function Home() {
                   imageAlt={`Example of ${option.title.toLowerCase()}`}
                 >
                   {option.considerations.length > 0 && (
-                    <div>
-                      <p className="font-semibold mb-2">Considerations:</p>
-
-                      <ul className="list-disc list-inside space-y-1 text-left">
+                    <details className="text-left">
+                      <summary className="cursor-pointer text-sm text-muted-foreground">Details</summary>
+                      <ul className="mt-2 list-disc list-inside space-y-1 text-sm">
                         {option.considerations.map((consideration, index) => (
                           <li key={index}>
                             {consideration}
                           </li>
                         ))}
                       </ul>
-                    </div>
+                    </details>
                   )}
                 </CollageTypeCard>
               ))}
             </div>
           </section>
-
-          <ExampleStrip />
         </main>
         <Footer />
       </div>

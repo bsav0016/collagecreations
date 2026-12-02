@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { CollageCreationType } from "../../enums/collageCreationType";
 import ImageUpload from "../../../../../components/imageUpload/imageUpload";
 import heart from '../../../../../assets/symbols/Heart.jpg';
@@ -29,6 +29,9 @@ interface SelectOutputStepProps {
     setMainImage: (newMainImage: string | null) => void;
     setOutputText: (newText: string) => void;
     setOutputSymbol: (newSymbol: SymbolOption | null) => void;
+    /** What is already chosen (from an example the visitor started from, or an earlier visit): shown filled in. */
+    outputText?: string;
+    outputSymbol?: SymbolOption | null;
 }
 
 export function SelectOutputStep({
@@ -37,7 +40,9 @@ export function SelectOutputStep({
     outputSize,
     setMainImage,
     setOutputText,
-    setOutputSymbol
+    setOutputSymbol,
+    outputText = "",
+    outputSymbol = null,
 }: SelectOutputStepProps) {
     //This section is strictly for the cropper
     const { constants } = useConstants();
@@ -110,6 +115,17 @@ export function SelectOutputStep({
     const [selectedSymbol, setSelectedSymbol] = useState<SymbolOption | null>(null);
     const [displayConfirmImage, setDisplayConfirmImage] = useState<boolean>(false);
     const [displayConfirmSymbol, setDisplayConfirmSymbol] = useState<boolean>(false);
+
+    // The wizard loads its saved choices a moment after this step appears, so fill them in when they arrive (never over what was typed).
+    useEffect(() => {
+        if (type === CollageCreationType.Text && outputText && !text) setText(outputText);
+    }, [outputText, type]); // eslint-disable-line react-hooks/exhaustive-deps
+    useEffect(() => {
+        if (type === CollageCreationType.Symbol && outputSymbol && outputSymbol.image && !selectedSymbol) {
+            setSelectedSymbol(outputSymbol);
+            setDisplayConfirmSymbol(true);
+        }
+    }, [outputSymbol, type]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const chooseYourOwn: SymbolOption = {
         text: "Choose your own", image: null
@@ -217,6 +233,7 @@ export function SelectOutputStep({
                     <div className="flex justify-center">
                         <select 
                             id="symbolSelect" 
+                            value={selectedSymbol?.text ?? ""}
                             onChange={handleSymbolChange}
                             className="px-4 py-3 text-lg border-2 border-border rounded-lg bg-background text-foreground cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary min-w-[250px]"
                         >

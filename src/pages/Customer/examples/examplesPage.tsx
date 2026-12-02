@@ -10,10 +10,12 @@ import featured from "../../../assets/examples/proud-large.webp";
 import { CollageCreationStep } from "../collageCreationPage/enums/collageCreationStep";
 import { IS_DESKTOP } from "../../../utils/constants/constants";
 import { PUBLIC_ROUTES, SITE_URL } from "../../../utils/seo";
+import { EXAMPLE_PRESETS, useStartFromPreset } from "../collageCreationPage/presets";
 
 function ExamplesPage(): React.ReactElement {
     const navigate = useNavigate();
     const start = () => navigate(`/collage/${CollageCreationStep.SelectTypeStep}`);
+    const startFromPreset = useStartFromPreset();
     const route = PUBLIC_ROUTES.find((r) => r.path === "examples")!;
     const url = `${SITE_URL}/examples/`;
     return (
@@ -38,6 +40,9 @@ function ExamplesPage(): React.ReactElement {
                 <div className="mx-auto mt-8 max-w-3xl">
                     <ZoomableImage src={featured} alt="The word Proud made of hundreds of small photos, shown large" zoomScale={3} />
                     {IS_DESKTOP && <p className="mt-2 text-xs text-muted-foreground">Hover over the image to zoom in</p>}
+                    <div className="mt-4 flex justify-center">
+                        <GeneralButton text="Make this one with your photos" onClick={() => void startFromPreset(EXAMPLE_PRESETS.proud)} variant="primary" fullWidth={false} />
+                    </div>
                 </div>
 
                 <h2 className="mt-12 text-2xl font-bold">More examples</h2>
@@ -45,6 +50,14 @@ function ExamplesPage(): React.ReactElement {
                     {EXAMPLES.map((example) => (
                         <li key={example.src}>
                             <img src={example.src} alt={example.alt} loading="lazy" className="h-auto w-full rounded-md border border-border" />
+                            <button
+                                type="button"
+                                onClick={() => void startFromPreset(EXAMPLE_PRESETS[example.key])}
+                                aria-label={`Make one like this: ${example.alt}`}
+                                className="mt-2 text-sm font-medium text-primary underline"
+                            >
+                                Make one like this
+                            </button>
                         </li>
                     ))}
                 </ul>
