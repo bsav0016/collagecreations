@@ -8,6 +8,7 @@ function Footer(): React.ReactElement {
         <Link to="/gifts" className="hover:underline">Gift Ideas</Link>
         <Link to="/examples" className="hover:underline">Examples</Link>
         <Link to="/collect" className="hover:underline">Group Collage</Link>
+        <Link to="/photographers" className="hover:underline">Photographers</Link>
         <Link to="/terms" className="hover:underline">Terms of Service</Link>
         <Link to="/privacy" className="hover:underline">Privacy Policy</Link>
         <Link to="/refund-policy" className="hover:underline">Refund &amp; Return Policy</Link>

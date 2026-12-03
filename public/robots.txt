@@ -13,6 +13,7 @@ Disallow: /regular-image-order
 Disallow: /collage/
 Disallow: /collect/join/
 Disallow: /collect/manage/
+Disallow: /p/
 Disallow: /my-orders
 Disallow: /settings
 Disallow: /sign-in
