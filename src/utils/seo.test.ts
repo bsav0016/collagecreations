@@ -3,6 +3,7 @@ import template from '../../index.html?raw';
 import robots from '../../public/robots.txt?raw';
 import routes from '../routes/customerRoutes.tsx?raw';
 import { OCCASIONS } from '../pages/Customer/gifts/occasions';
+import { COLLECT_LANDINGS } from '../pages/Customer/collect/landings';
 import { PUBLIC_ROUTES, SITE_URL, buildSitemap, renderRouteHtml, routeUrl } from './seo';
 
 const tips = PUBLIC_ROUTES.find((route) => route.path === 'tips')!;
@@ -61,7 +62,8 @@ describe('the public routes', () => {
         for (const route of PUBLIC_ROUTES.filter((r) => r.path)) {
             // The gift occasions are routed from their list (OCCASIONS), the other pages are written out.
             const fromList = OCCASIONS.some((occasion) => occasion.path === route.path);
-            expect(routes).toContain(fromList ? 'OCCASIONS.map' : `path="${route.path}"`);
+            const fromLandings = COLLECT_LANDINGS.some((landing) => landing.path === route.path);
+            expect(routes).toContain(fromList ? 'OCCASIONS.map' : fromLandings ? 'COLLECT_LANDINGS.map' : `path="${route.path}"`);
         }
     });
 

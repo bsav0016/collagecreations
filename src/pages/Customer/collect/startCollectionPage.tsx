@@ -1,11 +1,12 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import NavBar from "../../../layout/navBars/navBar";
 import Footer from "../../../layout/footer/footer";
 import GeneralButton from "../../../components/generalButton/generalButton";
 import { SITE_URL } from "../../../utils/seo";
 import { COLLECT } from "./collectMeta";
+import { COLLECT_LANDINGS } from "./landings";
 import { trackEvent } from "../../../utils/analytics";
 import {
     createCollection, CollectionError, rememberCollection, savedCollections, type CollectionTemplate,
@@ -57,11 +58,14 @@ const input = "mt-1 w-full rounded-md border border-border bg-background p-2";
 
 export function StartCollectionPage(): React.ReactElement {
     const navigate = useNavigate();
-    const [kind, setKind] = useState<CollectionKind | null>(null);
+    // A landing page sends people here with the kind already chosen (/collect?kind=guests).
+    const [params] = useSearchParams();
+    const preset = KINDS.find((k) => k.template === params.get("kind")) ?? null;
+    const [kind, setKind] = useState<CollectionKind | null>(preset);
     const [title, setTitle] = useState("");
     const [organizer, setOrganizer] = useState("");
-    const [message, setMessage] = useState("");
-    const [goal, setGoal] = useState("200");
+    const [message, setMessage] = useState(preset?.message ?? "");
+    const [goal, setGoal] = useState(String(preset?.goal ?? 200));
     const [closesOn, setClosesOn] = useState("");
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
@@ -174,6 +178,11 @@ export function StartCollectionPage(): React.ReactElement {
                     Only you can see the photos that are added. A collection is deleted 60 days after the last photo is added, or any time you choose.
                 </p>
                 <p className="mt-8 text-sm text-muted-foreground">
+                    Ideas: {COLLECT_LANDINGS.map((landing, index) => (
+                        <React.Fragment key={landing.path}>{index > 0 && " or "}<Link to={`/${landing.path}`} className="underline">{landing.button.replace(/^Start an? /, "")}</Link></React.Fragment>
+                    ))}.
+                </p>
+                <p className="mt-2 text-sm text-muted-foreground">
                     Have your own photos already? <Link to="/collage/type" className="underline">Start a regular collage</Link>.
                 </p>
             </main>
