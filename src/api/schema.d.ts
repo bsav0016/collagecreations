@@ -291,6 +291,26 @@ export interface paths {
         patch: operations["updateManagedCollection"];
         trace?: never;
     };
+    "/api/collections/manage/{manage_token}/email/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Email the organizer their private link and the link to share
+         * @description Sends one email to the address given and remembers it on the collection. At most one email per collection every couple of minutes and three per address an hour, so it cannot be used to pester someone.
+         */
+        post: operations["emailCollectionLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/collections/manage/{manage_token}/photos/{photo_id}/": {
         parameters: {
             query?: never;
@@ -304,6 +324,26 @@ export interface paths {
         post?: never;
         /** Remove one photo from the collection */
         delete: operations["deleteManagedPhoto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/collections/recover/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Email the private links of the collections saved under an address, for an organizer who lost theirs
+         * @description Always answers 200 with the same message, whether or not the address is on a collection, so it cannot be used to look addresses up. Sends at most one email per address every 10 minutes, listing up to the 5 newest collections.
+         */
+        post: operations["recoverCollections"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1173,6 +1213,11 @@ export interface components {
             goal?: number;
             /** @description YYYY-MM-DD */
             closes_on?: string;
+            /**
+             * Format: email
+             * @description Optional: the private link is emailed here.
+             */
+            email?: string;
         };
         CreatePreviewRequest: {
             /** @description "text" or "symbol". */
@@ -1221,8 +1266,12 @@ export interface components {
             join_token: string;
             is_closed: boolean;
             max_photos: number;
+            /** @description True when the private link was emailed to the organizer. */
+            has_email: boolean;
             photos: components["schemas"]["CollectionPhotoInfo"][];
             manage_token: string;
+            /** @description False when no address was given or the email could not go out. */
+            email_sent: boolean;
         };
         CustomerExport: {
             account: components["schemas"]["ExportAccount"];
@@ -1287,6 +1336,13 @@ export interface components {
             /** Format: email */
             email: string;
             code: string;
+        };
+        EmailCollectionLinkRequest: {
+            /** Format: email */
+            email: string;
+        };
+        EmailedCollectionLink: {
+            message: string;
         };
         Error: {
             error: string;
@@ -1396,6 +1452,8 @@ export interface components {
             join_token: string;
             is_closed: boolean;
             max_photos: number;
+            /** @description True when the private link was emailed to the organizer. */
+            has_email: boolean;
             photos: components["schemas"]["CollectionPhotoInfo"][];
         };
         MessageOnly: {
@@ -1910,6 +1968,13 @@ export interface components {
             catalog: components["schemas"]["PricingCatalogItem"][];
             settings: components["schemas"]["PricingSettings"];
             packages: components["schemas"]["PricingPackage"][];
+        };
+        RecoverCollectionsRequest: {
+            /** Format: email */
+            email: string;
+        };
+        RecoverCollectionsResponse: {
+            message: string;
         };
         RefundRequest: {
             amount_cents?: number;
@@ -2817,6 +2882,69 @@ export interface operations {
             };
         };
     };
+    emailCollectionLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                manage_token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailCollectionLinkRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EmailCollectionLinkRequest"];
+                "multipart/form-data": components["schemas"]["EmailCollectionLinkRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailedCollectionLink"];
+                };
+            };
+            /** @description Invalid parameters; `error` says what was wrong. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No such collection (or it was deleted). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Too soon after the last email, or too many requests from this address. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The email could not be sent. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     getManagedPhoto: {
         parameters: {
             query?: never;
@@ -2873,6 +3001,49 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    recoverCollections: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecoverCollectionsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RecoverCollectionsRequest"];
+                "multipart/form-data": components["schemas"]["RecoverCollectionsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoverCollectionsResponse"];
+                };
+            };
+            /** @description Invalid parameters; `error` says what was wrong. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Too many requests from this address or account; the `Retry-After` header says how many seconds to wait. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Detail"];
                 };
             };
         };
