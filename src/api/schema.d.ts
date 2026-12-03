@@ -1511,6 +1511,7 @@ export interface components {
             discount_code?: string | null;
             notes?: string;
             readonly refund_amount: number;
+            readonly refund_email_sent_cents: number;
             readonly disputed: boolean;
             /** Format: uuid */
             download_token?: string | null;
@@ -1580,6 +1581,8 @@ export interface components {
             notes?: string;
             /** Format: int64 */
             refund_amount?: number;
+            /** Format: int64 */
+            refund_email_sent_cents?: number;
             disputed?: boolean;
             /** Format: uuid */
             download_token?: string | null;
@@ -1821,6 +1824,7 @@ export interface components {
             discount_code?: string | null;
             notes?: string;
             readonly refund_amount?: number;
+            readonly refund_email_sent_cents?: number;
             readonly disputed?: boolean;
             /** Format: uuid */
             download_token?: string | null;

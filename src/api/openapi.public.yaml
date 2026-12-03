@@ -3341,6 +3341,9 @@ components:
         refund_amount:
           type: integer
           readOnly: true
+        refund_email_sent_cents:
+          type: integer
+          readOnly: true
         disputed:
           type: boolean
           readOnly: true
@@ -3396,6 +3399,7 @@ components:
       - image
       - lastname
       - refund_amount
+      - refund_email_sent_cents
       - shipped_email_sent_at
       - status
     OrderCreated:
@@ -3504,6 +3508,11 @@ components:
           type: string
           maxLength: 2000
         refund_amount:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        refund_email_sent_cents:
           type: integer
           maximum: 9223372036854775807
           minimum: -9223372036854775808
@@ -4017,6 +4026,9 @@ components:
           type: string
           maxLength: 2000
         refund_amount:
+          type: integer
+          readOnly: true
+        refund_email_sent_cents:
           type: integer
           readOnly: true
         disputed:
