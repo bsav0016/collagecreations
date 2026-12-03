@@ -5,7 +5,7 @@ import NavBar from "../../../layout/navBars/navBar";
 import Footer from "../../../layout/footer/footer";
 import GeneralButton from "../../../components/generalButton/generalButton";
 import { SITE_URL } from "../../../utils/seo";
-import { COLLECT } from "./collectMeta";
+import { COLLECT, LIFETIME } from "./collectMeta";
 import { COLLECT_LANDINGS } from "./landings";
 import { trackEvent } from "../../../utils/analytics";
 import {
@@ -209,7 +209,7 @@ export function StartCollectionPage(): React.ReactElement {
                     {STEPS.map((step) => <li key={step}>{step}</li>)}
                 </ol>
                 <p className="mx-auto mt-6 max-w-xl text-muted-foreground">
-                    Only you can see the photos that are added. A collection is deleted 60 days after the last photo is added, or any time you choose.
+                    Only you can see the photos that are added. {LIFETIME} You can delete it any time.
                 </p>
                 <p className="mt-8 text-sm text-muted-foreground">
                     Ideas: {COLLECT_LANDINGS.map((landing, index) => (

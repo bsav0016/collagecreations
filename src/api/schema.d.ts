@@ -1268,6 +1268,8 @@ export interface components {
             max_photos: number;
             /** @description True when the private link was emailed to the organizer. */
             has_email: boolean;
+            /** @description When the collection and its photos are deleted: 30 days after the last photo, and never later than 60 days after it was started. */
+            expires_at: string;
             photos: components["schemas"]["CollectionPhotoInfo"][];
             manage_token: string;
             /** @description False when no address was given or the email could not go out. */
@@ -1454,6 +1456,8 @@ export interface components {
             max_photos: number;
             /** @description True when the private link was emailed to the organizer. */
             has_email: boolean;
+            /** @description When the collection and its photos are deleted: 30 days after the last photo, and never later than 60 days after it was started. */
+            expires_at: string;
             photos: components["schemas"]["CollectionPhotoInfo"][];
         };
         MessageOnly: {

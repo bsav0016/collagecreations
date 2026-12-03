@@ -1,6 +1,6 @@
 // What the group-collage landing pages say (one file so the pages, the search listings in src/utils/seo.ts and the tests read the same list).
 // Keep to what the feature really does: guests add photos from a phone with no account; only the organizer sees them; the organizer turns
-// them into one collage (a word, name, heart or photo made of them) and can print a QR card; a collection is deleted 60 days after its last photo.
+// them into one collage (a word, name, heart or photo made of them) and can print a QR card; a collection is kept 30 days after its last photo and never more than 60 days in all.
 
 import type { CollectionTemplate } from "../../../services/collectionService";
 import type { ExampleName } from "../gifts/occasions";

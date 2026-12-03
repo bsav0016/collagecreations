@@ -10,6 +10,7 @@ import { useConstants } from "../../../context/constantsContext";
 import { useLocalDatabase } from "../../../context/databaseContext";
 import { trackEvent } from "../../../utils/analytics";
 import { squareTile } from "../../../utils/collectionPhotos";
+import { longDate } from "./collectMeta";
 import { databaseUtils } from "../collageCreationPage/databaseUtils";
 import { CollageCreationStep } from "../collageCreationPage/enums/collageCreationStep";
 import {
@@ -143,7 +144,7 @@ export function ManageCollectionPage(): React.ReactElement {
         return (
             <Page>
                 <h1 className="text-3xl font-bold">We could not find that collection</h1>
-                <p className="mt-4 text-lg text-muted-foreground">It may have been deleted, or it was older than 60 days with no new photos. <Link to="/collect" className="underline">Start a new one</Link>.</p>
+                <p className="mt-4 text-lg text-muted-foreground">It may have been deleted, or it reached the end of its time. <Link to="/collect" className="underline">Start a new one</Link>.</p>
             </Page>
         );
     }
@@ -182,7 +183,10 @@ export function ManageCollectionPage(): React.ReactElement {
                             <GeneralButton type="submit" text={emailing ? "Sending..." : "Email me this link"} variant="ghost" disabled={emailing || !address.trim()} />
                         </form>
                     )}
-                    <p className="mt-3 text-sm text-muted-foreground">This collection is deleted 60 days after the last photo is added, or any time you delete it.</p>
+                    <p className="mt-3 text-sm text-muted-foreground">
+                        This collection and its photos are deleted on <strong>{longDate(collection.expires_at)}</strong>: 30 days after the last photo is added, and never more than 60 days after it was started.
+                        {collection.has_email ? " We will email you 7 days before." : " Give your email and we will warn you 7 days before."} You can also delete it any time.
+                    </p>
                 </section>
 
                 <section className="mx-auto mt-6 max-w-3xl" aria-label="Photos">

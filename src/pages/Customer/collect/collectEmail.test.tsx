@@ -6,6 +6,7 @@ import { toastRef } from "../../../context/toastContext/toastContext";
 import { StartCollectionPage } from "./startCollectionPage";
 import { ManageCollectionPage } from "./manageCollectionPage";
 import * as service from "../../../services/collectionService";
+import { LIFETIME, longDate } from "./collectMeta";
 
 vi.mock("../../../layout/navBars/navBar", () => ({ default: () => <nav /> }));
 vi.mock("qrcode", () => ({ default: { toDataURL: vi.fn(async () => "data:image/png;base64,QR") } }));
@@ -38,7 +39,7 @@ const open = (path: string) =>
 const photo = (id: number) => ({ id, contributor_name: "", added_at: "2026-12-02T10:00:00Z" });
 const managed = (over = {}) => ({
     title: "Sam and Alex", template: "guests", organizer_name: "", message: "", goal: 50, photo_count: 2, is_open: true, closes_on: null,
-    join_token: "JOIN", is_closed: false, has_email: false, max_photos: 600, photos: [photo(1), photo(2)], ...over,
+    join_token: "JOIN", is_closed: false, has_email: false, expires_at: "2027-01-05T12:00:00Z", max_photos: 600, photos: [photo(1), photo(2)], ...over,
 });
 const managePage = async (over = {}) => {
     api.getManagedCollection.mockResolvedValue(managed(over) as never);
@@ -112,14 +113,19 @@ describe("giving an email so the private link is never lost", () => {
 });
 
 describe("how long a collection lives", () => {
-    it("is said on the start page", () => {
+    it("is said on the start page in the same words the emails use", () => {
         open("/collect");
-        expect(screen.getByText(/deleted 60 days after the last photo is added/)).toBeTruthy();
+        expect(screen.getByText(new RegExp(LIFETIME.slice(0, 60)))).toBeTruthy();
     });
 
-    it("is said on the organizer's page", async () => {
+    it("is said on the organizer's page with the exact end date, and a warning promise only when an address is kept", async () => {
         await managePage();
-        expect(screen.getByText(/deleted 60 days after the last photo is added/)).toBeTruthy();
+        expect(screen.getByText(/never more than 60 days after it was started/)).toBeTruthy();
+        expect(screen.getByText(longDate("2027-01-05T12:00:00Z"))).toBeTruthy();
+        expect(screen.getByText(/Give your email and we will warn you 7 days before/)).toBeTruthy();
+        document.body.innerHTML = "";
+        await managePage({ has_email: true });
+        expect(screen.getByText(/We will email you 7 days before/)).toBeTruthy();
     });
 });
 
