@@ -40,7 +40,7 @@ function Login(): React.ReactElement {
   };
 
   const fields: FormFieldConfig[] = [
-    { type: "text", text: "Username: ", id: "username", value: loginData.username },
+    { type: "text", text: "Username or email: ", id: "username", value: loginData.username },
     { type: "password", text: "Password: ", id: "password", value: loginData.password }
   ];
 
