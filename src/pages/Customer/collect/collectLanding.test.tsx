@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { CollectLandingPage } from "./collectLandingPage";
 import { StartCollectionPage, KINDS } from "./startCollectionPage";
 import { COLLECT_LANDINGS } from "./landings";
-import { COLLECT } from "./collectMeta";
+import { COLLECT, LIFETIME } from "./collectMeta";
 import { buildSitemap, PUBLIC_ROUTES } from "../../../utils/seo";
 import { EXAMPLE_IMAGES } from "../gifts/giftPage";
 
@@ -68,6 +68,14 @@ describe("the group-collage landing pages", () => {
             expect(document.title).toBe(landing.title);
             expect(document.head.querySelector('meta[name="description"]')?.getAttribute("content")).toBe(landing.description);
             unmount();
+        }
+    });
+
+    it("say how long a collection is kept, in the same words as the start page", () => {
+        for (const landing of COLLECT_LANDINGS) {
+            document.body.innerHTML = "";
+            open(`/${landing.path}`);
+            expect(screen.getByText(new RegExp(LIFETIME.slice(0, 60)))).toBeTruthy();
         }
     });
 

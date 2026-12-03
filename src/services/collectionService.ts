@@ -18,6 +18,8 @@ export interface NewCollection {
     message?: string;
     goal?: number;
     closes_on?: string;
+    /** Optional: the private link is emailed here. */
+    email?: string;
 }
 
 /** Something the server refused: `message` is fit to show; `status` lets the page tell "closed" (409) and "gone" (404) from the rest. */
@@ -46,7 +48,8 @@ async function send<T>(path: string, init: RequestInit = {}): Promise<T> {
     }
     if (!response.ok) {
         const text = typeof body.error === "string" ? body.error : typeof body.detail === "string" ? body.detail : "";
-        const message = response.status === 429
+        // A throttle answers 429 with no `error` of its own, so it gets our wording; a 429 that does carry one (an email asked for twice in a row) keeps it.
+        const message = response.status === 429 && !body.error
             ? "That is too many requests for now. Please wait a few minutes and try again."
             : text || "Something went wrong. Please try again.";
         throw new CollectionError(response.status, message);
@@ -71,6 +74,13 @@ export const getManagedCollection = (manageToken: string) => send<ManagedCollect
 
 export const updateCollection = (manageToken: string, changes: Partial<NewCollection> & { is_closed?: boolean }) =>
     send<ManagedCollection>(`manage/${encodeURIComponent(manageToken)}/`, json("PATCH", changes));
+
+/** Emails the organizer their private link and the link to share. Throws CollectionError (429 when asked again too soon). */
+export const emailCollectionLink = (manageToken: string, email: string) =>
+    send<{ message: string }>(`manage/${encodeURIComponent(manageToken)}/email/`, json("POST", { email }));
+
+/** For an organizer who lost their link: emails the private links of the collections saved under this address. The answer is the same whether or not the address is known. */
+export const recoverCollections = (email: string) => send<{ message: string }>("recover/", json("POST", { email }));
 
 export const deleteCollection = (manageToken: string) => send<void>(`manage/${encodeURIComponent(manageToken)}/`, { method: "DELETE" });
 

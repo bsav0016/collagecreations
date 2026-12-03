@@ -10,10 +10,11 @@ import { useConstants } from "../../../context/constantsContext";
 import { useLocalDatabase } from "../../../context/databaseContext";
 import { trackEvent } from "../../../utils/analytics";
 import { squareTile } from "../../../utils/collectionPhotos";
+import { longDate } from "./collectMeta";
 import { databaseUtils } from "../collageCreationPage/databaseUtils";
 import { CollageCreationStep } from "../collageCreationPage/enums/collageCreationStep";
 import {
-    deleteCollection, deletePhoto, forgetCollection, getManagedCollection, joinLink, manageLink, photoUrl, rememberCollection,
+    deleteCollection, deletePhoto, emailCollectionLink, forgetCollection, getManagedCollection, joinLink, manageLink, photoUrl, rememberCollection,
     updateCollection, type ManagedCollection,
 } from "../../../services/collectionService";
 
@@ -50,6 +51,8 @@ export function ManageCollectionPage(): React.ReactElement {
     const [qr, setQr] = useState("");
     const [preparing, setPreparing] = useState<{ done: number; total: number } | null>(null);
     const [error, setError] = useState("");
+    const [address, setAddress] = useState("");
+    const [emailing, setEmailing] = useState(false);
 
     useEffect(() => {
         let alive = true;
@@ -91,6 +94,19 @@ export function ManageCollectionPage(): React.ReactElement {
         else await copy(link);
     });
 
+    const emailLink = async (event: React.FormEvent) => {
+        event.preventDefault();
+        if (emailing) return;
+        setEmailing(true);
+        await run(async () => {
+            const result = await emailCollectionLink(token, address.trim());
+            toastRef.current?.(result.message, "success");
+            setAddress("");
+            await refresh();
+        });
+        setEmailing(false);
+    };
+
     const remove = (id: number) => run(async () => {
         await deletePhoto(token, id);
         await refresh();
@@ -128,7 +144,7 @@ export function ManageCollectionPage(): React.ReactElement {
         return (
             <Page>
                 <h1 className="text-3xl font-bold">We could not find that collection</h1>
-                <p className="mt-4 text-lg text-muted-foreground">It may have been deleted, or it was older than 60 days with no new photos. <Link to="/collect" className="underline">Start a new one</Link>.</p>
+                <p className="mt-4 text-lg text-muted-foreground">It may have been deleted, or it reached the end of its time. <Link to="/collect" className="underline">Start a new one</Link>.</p>
             </Page>
         );
     }
@@ -159,6 +175,18 @@ export function ManageCollectionPage(): React.ReactElement {
                         <input readOnly value={manageLink(token)} aria-label="Your private link" className="mt-1 w-full rounded-md border border-border bg-muted/40 p-2" onFocus={(e) => e.currentTarget.select()} />
                         <GeneralButton text="Copy my private link" variant="ghost" onClick={() => void copy(manageLink(token))} />
                     </details>
+                    {collection.has_email ? (
+                        <p className="mt-3 text-sm text-muted-foreground">We emailed your private link to you. Search your inbox for "Your private link".</p>
+                    ) : (
+                        <form onSubmit={emailLink} className="mt-3 flex flex-wrap items-center gap-2" aria-label="Email me my private link">
+                            <input type="email" required value={address} onChange={(e) => setAddress(e.target.value)} aria-label="Your email" placeholder="you@example.com" className="rounded-md border border-border bg-background p-2" />
+                            <GeneralButton type="submit" text={emailing ? "Sending..." : "Email me this link"} variant="ghost" disabled={emailing || !address.trim()} />
+                        </form>
+                    )}
+                    <p className="mt-3 text-sm text-muted-foreground">
+                        This collection and its photos are deleted on <strong>{longDate(collection.expires_at)}</strong>: 30 days after the last photo is added, and never more than 60 days after it was started.
+                        {collection.has_email ? " We will email you 7 days before." : " Give your email and we will warn you 7 days before."} You can also delete it any time.
+                    </p>
                 </section>
 
                 <section className="mx-auto mt-6 max-w-3xl" aria-label="Photos">

@@ -5,11 +5,11 @@ import NavBar from "../../../layout/navBars/navBar";
 import Footer from "../../../layout/footer/footer";
 import GeneralButton from "../../../components/generalButton/generalButton";
 import { SITE_URL } from "../../../utils/seo";
-import { COLLECT } from "./collectMeta";
+import { COLLECT, LIFETIME } from "./collectMeta";
 import { COLLECT_LANDINGS } from "./landings";
 import { trackEvent } from "../../../utils/analytics";
 import {
-    createCollection, CollectionError, rememberCollection, savedCollections, type CollectionTemplate,
+    createCollection, CollectionError, recoverCollections, rememberCollection, savedCollections, type CollectionTemplate,
 } from "../../../services/collectionService";
 
 export interface CollectionKind {
@@ -67,6 +67,10 @@ export function StartCollectionPage(): React.ReactElement {
     const [message, setMessage] = useState(preset?.message ?? "");
     const [goal, setGoal] = useState(String(preset?.goal ?? 200));
     const [closesOn, setClosesOn] = useState("");
+    const [email, setEmail] = useState("");
+    const [lostEmail, setLostEmail] = useState("");
+    const [lostAnswer, setLostAnswer] = useState("");
+    const [lostBusy, setLostBusy] = useState(false);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
     const mine = savedCollections();
@@ -91,6 +95,7 @@ export function StartCollectionPage(): React.ReactElement {
                 message: message.trim() || undefined,
                 goal: Number(goal),
                 closes_on: closesOn || undefined,
+                email: email.trim() || undefined,
             });
             rememberCollection({ manage_token: created.manage_token, title: created.title });
             trackEvent("collection_started", { kind: kind.template });
@@ -98,6 +103,20 @@ export function StartCollectionPage(): React.ReactElement {
         } catch (failure) {
             setError(failure instanceof CollectionError ? failure.message : "Something went wrong. Please try again.");
             setBusy(false);
+        }
+    };
+
+    const recover = async (event: React.FormEvent) => {
+        event.preventDefault();
+        if (lostBusy) return;
+        setLostBusy(true);
+        setLostAnswer("");
+        try {
+            setLostAnswer((await recoverCollections(lostEmail.trim())).message);
+        } catch (failure) {
+            setLostAnswer(failure instanceof CollectionError ? failure.message : "Something went wrong. Please try again.");
+        } finally {
+            setLostBusy(false);
         }
     };
 
@@ -142,6 +161,11 @@ export function StartCollectionPage(): React.ReactElement {
                             <span className="font-semibold">A note for the people adding photos</span>
                             <textarea className={input} value={message} onChange={(e) => setMessage(e.target.value)} maxLength={200} rows={3} />
                         </label>
+                        <label className="block">
+                            <span className="font-semibold">Your email (optional)</span>
+                            <input className={input} type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={254} autoComplete="email" placeholder="So you never lose your private link" />
+                            <span className="mt-1 block text-sm text-muted-foreground">We email you your private link once, and use your address for nothing else.</span>
+                        </label>
                         <div className="grid gap-4 sm:grid-cols-2">
                             <label className="block">
                                 <span className="font-semibold">How many photos are you aiming for?</span>
@@ -170,12 +194,22 @@ export function StartCollectionPage(): React.ReactElement {
                     </section>
                 )}
 
+                <section className="mx-auto mt-10 max-w-xl text-left" aria-label="Lost your link?">
+                    <h2 className="text-xl font-bold">Lost your private link?</h2>
+                    <p className="mt-1 text-muted-foreground">If you gave your email when you started, we will send it again.</p>
+                    <form onSubmit={recover} className="mt-2 flex flex-wrap items-center gap-2">
+                        <input className={`${input} max-w-xs`} type="email" required value={lostEmail} onChange={(e) => setLostEmail(e.target.value)} aria-label="Email you gave" placeholder="you@example.com" />
+                        <GeneralButton type="submit" text={lostBusy ? "Sending..." : "Email me my links"} variant="ghost" disabled={lostBusy || !lostEmail.trim()} />
+                    </form>
+                    {lostAnswer && <p role="status" className="mt-2 text-muted-foreground">{lostAnswer}</p>}
+                </section>
+
                 <h2 className="mt-10 text-2xl font-bold">How it works</h2>
                 <ol className="mx-auto mt-4 max-w-xl list-decimal space-y-2 pl-6 text-left text-lg">
                     {STEPS.map((step) => <li key={step}>{step}</li>)}
                 </ol>
                 <p className="mx-auto mt-6 max-w-xl text-muted-foreground">
-                    Only you can see the photos that are added. A collection is deleted 60 days after the last photo is added, or any time you choose.
+                    Only you can see the photos that are added. {LIFETIME} You can delete it any time.
                 </p>
                 <p className="mt-8 text-sm text-muted-foreground">
                     Ideas: {COLLECT_LANDINGS.map((landing, index) => (
