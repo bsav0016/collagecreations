@@ -8,6 +8,7 @@
 
 import { GIFTS_HUB, OCCASIONS } from '../pages/Customer/gifts/occasions';
 import { COLLECT } from '../pages/Customer/collect/collectMeta';
+import { COLLECT_LANDINGS } from '../pages/Customer/collect/landings';
 
 export const SITE_URL = 'https://collagecreations.org';
 
@@ -41,6 +42,7 @@ export const PUBLIC_ROUTES: PublicRoute[] = [
     ...OCCASIONS.map(({ path, title, description }) => ({ path, title, description })),
     // Start a shared collection (the join and manage pages are private links, kept out of the sitemap and robots.txt).
     { path: COLLECT.path, title: COLLECT.title, description: COLLECT.description },
+    ...COLLECT_LANDINGS.map(({ path, title, description }) => ({ path, title, description })),
     {
         path: 'support',
         title: 'Support | Collage Creations',
