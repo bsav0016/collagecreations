@@ -15,6 +15,7 @@ import applyDiscountService from '../../../services/ApplyDiscountService';
 import GeneralButton from '../../../components/generalButton/generalButton';
 import TextInput from '../../../components/textInput/textInput';
 import { useOrderContext } from '../../../context/orderContext';
+import { usePartnerDiscount } from '../../../hooks/partnerDiscount';
 
 interface BillingFormData {
   firstname: string;
@@ -37,6 +38,13 @@ function BillingPage(): React.ReactElement {
   const [discountCode, setDiscountCode] = useState<string>('');
   const [gettingDiscount, setGettingDiscount] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
+  // The code from a photographer's link (utils/partnerCode.ts) is applied for the customer.
+  const partner = usePartnerDiscount({
+    orderType: 'order',
+    temporaryImageId,
+    onApplied: (applied, code) => { setDiscount(applied); setDiscountCode(code); },
+    onFailed: (code) => setDiscountCode(code),
+  });
 
   useEffect(() => {
     const {
@@ -144,6 +152,14 @@ function BillingPage(): React.ReactElement {
               text="Apply Discount"
               onClick={addDiscount}
             />
+            {partner.status === 'applied' && (
+              <p className="mt-1 text-sm text-muted-foreground">Your photographer's discount was applied.</p>
+            )}
+            {partner.status === 'failed' && (
+              <p className="mt-1 max-w-sm text-center text-sm text-muted-foreground">
+                The code from your photographer's link ({partner.code}) could not be applied. It is in the box: check it with them, or enter a different code.
+              </p>
+            )}
           </div>
           
           <HeaderSection

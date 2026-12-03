@@ -20,6 +20,7 @@ import applyDiscountService from '../../../services/ApplyDiscountService';
 import LoadingScreen from '../../../components/loadingScreen/loadingScreen';
 import LoadingDots from '../../../components/loadingDots';
 import { useOrderContext } from '../../../context/orderContext';
+import { usePartnerDiscount } from '../../../hooks/partnerDiscount';
 
 interface DownloadFormData {
   firstname: string;
@@ -43,6 +44,13 @@ function Download(): React.ReactElement {
   const [tax, setTax] = useState<number | null>(null);
   const [discountCode, setDiscountCode] = useState<string>('');
   const [discount, setDiscount] = useState<number>(0);
+  // The code from a photographer's link (utils/partnerCode.ts) is applied for the customer.
+  const partner = usePartnerDiscount({
+    orderType: 'download',
+    temporaryImageId,
+    onApplied: (applied, code) => { setDiscount(applied); setDiscountCode(code); },
+    onFailed: (code) => setDiscountCode(code),
+  });
   const [processing, setProcessing] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [formData, setFormData] = useState<DownloadFormData>({
@@ -218,6 +226,14 @@ function Download(): React.ReactElement {
               text="Apply Discount"
               onClick={addDiscount}
             />
+            {partner.status === 'applied' && (
+              <p className="mt-1 text-sm text-muted-foreground">Your photographer's discount was applied.</p>
+            )}
+            {partner.status === 'failed' && (
+              <p className="mt-1 max-w-sm text-center text-sm text-muted-foreground">
+                The code from your photographer's link ({partner.code}) could not be applied. It is in the box: check it with them, or enter a different code.
+              </p>
+            )}
           </div>
 
           <HeaderSection
