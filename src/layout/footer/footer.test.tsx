@@ -31,4 +31,9 @@ describe("the footer", () => {
         open();
         expect(screen.getByRole("navigation").className).toMatch(/\bflex-wrap\b/);
     });
+
+    it("names its navigation, so a screen reader can tell it from the header's", () => {
+        open();
+        expect(screen.getByRole("navigation", { name: "Footer" })).toBeTruthy();
+    });
 });
