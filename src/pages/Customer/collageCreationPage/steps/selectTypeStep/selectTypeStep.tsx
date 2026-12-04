@@ -113,7 +113,7 @@ export function SelectTypeStep({
               {option.button}
             </Button>
             <details className="mt-3 text-left">
-              <summary className="cursor-pointer text-sm text-muted-foreground">Details</summary>
+              <summary className="cursor-pointer py-3 text-sm text-muted-foreground">Details</summary>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
                 {option.details.map((detail) => (
                   <li key={detail}>{detail}</li>

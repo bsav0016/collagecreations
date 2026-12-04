@@ -143,7 +143,7 @@ function Home() {
                         onClick={() => setHeroType(option.type)}
                         aria-pressed={heroType === option.type}
                         className={cn(
-                          "px-4 py-1.5 rounded-full text-sm font-medium border transition-colors",
+                          "min-h-11 px-5 py-2 rounded-full text-sm font-medium border transition-colors",
                           heroType === option.type
                             ? "bg-primary text-primary-foreground border-primary"
                             : "bg-background text-muted-foreground border-border hover:border-primary/50",
@@ -189,7 +189,7 @@ function Home() {
                 >
                   {option.considerations.length > 0 && (
                     <details className="text-left">
-                      <summary className="cursor-pointer text-sm text-muted-foreground">Details</summary>
+                      <summary className="cursor-pointer py-3 text-sm text-muted-foreground">Details</summary>
                       <ul className="mt-2 list-disc list-inside space-y-1 text-sm">
                         {option.considerations.map((consideration, index) => (
                           <li key={index}>

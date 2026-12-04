@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
   Menubar,
   MenubarContent,
@@ -61,12 +61,13 @@ function NavBar() {
       )}
     <nav className="w-full bg-background border-b border-border shadow-sm relative z-50">
       <div className="flex items-center p-4">
-        <img
-          src={Logo}
-          alt="Collage Creations Logo"
-          className="h-12 cursor-pointer ml-4"
-          onClick={() => handleNavigation("/")}
-        />
+        <Link
+          to="/"
+          onClick={() => setMenuOpen(false)}
+          className="ml-4 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <img src={Logo} alt="Collage Creations home" className="h-12" />
+        </Link>
 
         {/* Desktop menu */}
         <div className="hidden md:flex justify-center flex-1">
@@ -161,9 +162,10 @@ function NavBar() {
 
           {/* Hamburger button */}
           <button
-            className="md:hidden p-2"
+            className="md:hidden inline-flex h-11 w-11 items-center justify-center rounded-md"
             onClick={() => setMenuOpen((o) => !o)}
             aria-label="Toggle menu"
+            aria-expanded={menuOpen}
           >
             {menuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
