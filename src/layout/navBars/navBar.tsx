@@ -8,7 +8,7 @@ import {
   MenubarTrigger,
 } from "../../components/ui/menubar";
 import { cn } from "../../lib/utils";
-import Logo from "../../assets/medium-logo.png";
+import Logo from "../../assets/medium-logo.webp";
 import { Menu, X } from "lucide-react";
 import { ThemeToggle } from "../../components/themeToggle/themeToggle";
 import { useCustomerAuth } from "../../context/customerAuthContext";

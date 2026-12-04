@@ -20,6 +20,7 @@ interface CollageOption {
   description: string;
   type: CollageCreationType;
   image: string;
+  imageSmall: string;
   considerations: string[];
 }
 
@@ -42,6 +43,7 @@ function Home() {
     description: option.summary,
     type: option.type,
     image: option.image,
+    imageSmall: option.imageSmall,
     considerations: option.details,
   }));
 
@@ -155,6 +157,10 @@ function Home() {
                   </div>
                   <ZoomableImage
                     src={heroOption.image}
+                    // Phones and tablets get the half-size picture (they cannot hover to zoom); a mouse gets the full-size one the zoom needs.
+                    srcSet={`${heroOption.imageSmall} 1000w, ${heroOption.image} 2067w`}
+                    // "333px" is on purpose: a 3x phone screen would need ~1170 px of a 390 px-wide picture and skip the half-size copy; 333 x 3 fits it.
+                    sizes="(hover: hover) 2067px, 333px"
                     alt={`${heroOption.title} collage example`}
                     className="max-w-xl mx-auto lg:max-w-none"
                   />
@@ -184,7 +190,7 @@ function Home() {
                   title={option.title}
                   description={option.description}
                   type={option.type}
-                  image={option.image}
+                  image={option.imageSmall}
                   imageAlt={`Example of ${option.title.toLowerCase()}`}
                 >
                   {option.considerations.length > 0 && (

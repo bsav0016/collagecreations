@@ -1,5 +1,5 @@
 import React from 'react';
-import Logo from '../../assets/medium-logo.png';
+import Logo from '../../assets/medium-logo.webp';
 import GeneralButton from '../../components/generalButton/generalButton';
 import { useNavigate } from 'react-router-dom';
 

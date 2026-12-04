@@ -1,5 +1,5 @@
 import React, { useState, ChangeEvent } from 'react';
-import Logo from '../../assets/medium-logo.png';
+import Logo from '../../assets/medium-logo.webp';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/authContext';
 import GeneralButton from '../../components/generalButton/generalButton';

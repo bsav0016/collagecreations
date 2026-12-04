@@ -160,7 +160,7 @@ export const createImgString = async (blob: Blob): Promise<string> => {
             };
             reader.readAsDataURL(blob);
         } catch (error) {
-            console.log('Error creating image: ', error);
+            console.error('Error creating image: ', error);
             reject(error);
         }
     });

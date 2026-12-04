@@ -109,7 +109,7 @@ function AdminAddOrder(): React.ReactElement {
                 setSelectedImage(file);
             }
         } catch {
-            console.log('Error uploading image');
+            console.error('Error uploading image');
         } finally {
             setUpdating(false);
         }
