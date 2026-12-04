@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 function Footer(): React.ReactElement {
   return (
     <footer className="mt-12 border-t border-border py-6 text-center text-sm text-muted-foreground">
-      <nav className="flex flex-wrap items-center justify-center gap-x-4 gap-y-0">
+      <nav aria-label="Footer" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-0">
         <Link to="/gifts" className="inline-flex min-h-11 items-center px-2 hover:underline">Gift Ideas</Link>
         <Link to="/examples" className="inline-flex min-h-11 items-center px-2 hover:underline">Examples</Link>
         <Link to="/collect" className="inline-flex min-h-11 items-center px-2 hover:underline">Group Collage</Link>
