@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import NavBar from "../../../layout/navBars/navBar";
@@ -82,6 +82,14 @@ export function StartCollectionPage(): React.ReactElement {
         setError("");
     };
 
+    // On a phone the form opens below all four cards, out of sight: bring it into view and put the cursor in its first box.
+    const formRef = useRef<HTMLFormElement>(null);
+    useEffect(() => {
+        if (!kind || !formRef.current) return;
+        formRef.current.scrollIntoView?.({ behavior: "smooth", block: "start" });
+        formRef.current.querySelector("input")?.focus({ preventScroll: true });
+    }, [kind?.template]);
+
     const submit = async (event: React.FormEvent) => {
         event.preventDefault();
         if (!kind || busy) return;
@@ -140,7 +148,10 @@ export function StartCollectionPage(): React.ReactElement {
                                 aria-pressed={kind?.template === option.template}
                                 className={`block w-full rounded-md border p-4 text-left hover:border-primary/50 ${kind?.template === option.template ? "border-primary bg-muted/40" : "border-border"}`}
                             >
-                                <span className="text-xl font-semibold">{option.name}</span>
+                                <span className="flex items-center justify-between gap-3">
+                                    <span className="text-xl font-semibold">{option.name}</span>
+                                    <span aria-hidden="true" className="text-xl text-primary">{kind?.template === option.template ? "\u2713" : "\u2192"}</span>
+                                </span>
                                 <span className="mt-1 block text-muted-foreground">{option.blurb}</span>
                             </button>
                         </li>
@@ -148,7 +159,7 @@ export function StartCollectionPage(): React.ReactElement {
                 </ul>
 
                 {kind && (
-                    <form onSubmit={submit} className="mx-auto mt-8 max-w-xl space-y-4 text-left" aria-label="Start a collection">
+                    <form ref={formRef} onSubmit={submit} className="mx-auto mt-8 max-w-xl scroll-mt-4 space-y-4 text-left" aria-label="Start a collection">
                         <label className="block">
                             <span className="font-semibold">Name of the collection</span>
                             <input className={input} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} required placeholder={kind.titleHint} />
@@ -194,15 +205,6 @@ export function StartCollectionPage(): React.ReactElement {
                     </section>
                 )}
 
-                <section className="mx-auto mt-10 max-w-xl text-left" aria-label="Lost your link?">
-                    <h2 className="text-xl font-bold">Lost your private link?</h2>
-                    <p className="mt-1 text-muted-foreground">If you gave your email when you started, we will send it again.</p>
-                    <form onSubmit={recover} className="mt-2 flex flex-wrap items-center gap-2">
-                        <input className={`${input} max-w-xs`} type="email" required value={lostEmail} onChange={(e) => setLostEmail(e.target.value)} aria-label="Email you gave" placeholder="you@example.com" />
-                        <GeneralButton type="submit" text={lostBusy ? "Sending..." : "Email me my links"} variant="ghost" disabled={lostBusy || !lostEmail.trim()} />
-                    </form>
-                    {lostAnswer && <p role="status" className="mt-2 text-muted-foreground">{lostAnswer}</p>}
-                </section>
 
                 <h2 className="mt-10 text-2xl font-bold">How it works</h2>
                 <ol className="mx-auto mt-4 max-w-xl list-decimal space-y-2 pl-6 text-left text-lg">
@@ -219,6 +221,15 @@ export function StartCollectionPage(): React.ReactElement {
                 <p className="mt-2 text-sm text-muted-foreground">
                     Have your own photos already? <Link to="/collage/type" className="underline">Start a regular collage</Link>.
                 </p>
+                <details className="mx-auto mt-10 max-w-xl text-left" aria-label="Lost your link?">
+                    <summary className="cursor-pointer py-3 text-lg font-semibold">Lost your private link?</summary>
+                    <p className="mt-1 text-muted-foreground">If you gave your email when you started, we will send it again.</p>
+                    <form onSubmit={recover} className="mt-2 flex flex-wrap items-center gap-2">
+                        <input className={`${input} max-w-xs`} type="email" required value={lostEmail} onChange={(e) => setLostEmail(e.target.value)} aria-label="Email you gave" placeholder="you@example.com" />
+                        <GeneralButton type="submit" text={lostBusy ? "Sending..." : "Email me my links"} variant="ghost" disabled={lostBusy || !lostEmail.trim()} />
+                    </form>
+                    {lostAnswer && <p role="status" className="mt-2 text-muted-foreground">{lostAnswer}</p>}
+                </details>
             </main>
             <Footer />
         </div>

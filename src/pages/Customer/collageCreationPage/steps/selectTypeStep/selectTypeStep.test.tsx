@@ -51,4 +51,15 @@ describe("the first step of the builder", () => {
         expect(p.setType).toHaveBeenLastCalledWith(CollageCreationType.Image);
         expect(p.dbUtils.storeType).toHaveBeenCalledWith(CollageCreationType.Image); // the default type is not saved by the wizard itself
     });
+
+    it("the three choices are real headings a screen reader can jump between", () => {
+        setup();
+        const headings = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
+        expect(headings).toEqual(["Words", "A symbol", "A photo"]);
+    });
+
+    it("each Details toggle is a full-size tap target", () => {
+        setup();
+        for (const summary of Array.from(document.querySelectorAll("summary"))) expect(summary.className).toMatch(/\bpy-3\b/);
+    });
 });

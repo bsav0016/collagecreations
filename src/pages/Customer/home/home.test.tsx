@@ -52,4 +52,18 @@ describe("the home page", () => {
         fireEvent.click(screen.getByRole("button", { name: "Photos" }));
         expect(screen.getByAltText("A photo collage example")).toBeTruthy();
     });
+
+    it("the example tabs and the Details toggles are at least 44 pixels tall (a thumb)", () => {
+        open();
+        for (const name of ["Words", "Symbols", "Photos"]) expect(screen.getByRole("button", { name }).className, name).toMatch(/\bmin-h-11\b/);
+        const toggles = Array.from(document.querySelectorAll("summary"));
+        expect(toggles.length).toBeGreaterThan(0);
+        for (const summary of toggles) expect(summary.className).toMatch(/\bpy-3\b/);
+    });
+
+    it("the three collage types are headings under 'Choose Your Collage Type'", () => {
+        open();
+        const section = screen.getByText("Choose Your Collage Type").closest("section")!;
+        expect(within(section).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Words", "A symbol", "A photo"]);
+    });
 });
