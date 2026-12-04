@@ -4,6 +4,8 @@ import { OutputSize } from "../../enums/OutputSize";
 import GeneralButton from "../../../../../components/generalButton/generalButton";
 import { CollageCreationStep } from "../../enums/collageCreationStep";
 import { cn } from "../../../../../lib/utils";
+import { useConstants } from "../../../../../context/constantsContext";
+import { collagePriceCents, downloadPriceCents, formatDollars } from "../../../../../utils/sizePrice";
 import img12x12 from "../../../../../assets/comparison12x12.png";
 import img12x18 from "../../../../../assets/comparison12x18.png";
 import img18x12 from "../../../../../assets/comparison18x12.png";
@@ -26,6 +28,7 @@ export function SelectOutputSizeStep({
     dbUtils,
     defaultOutputSize
 }: SelectOutputSizeStepProps) {
+    const { constants } = useConstants();
     const [availableSizes, setAvailableSizes] = useState<OutputSize[]>([]);
     const [selectedSize, setSelectedSize] = useState<OutputSize | null>(null);
 
@@ -103,6 +106,9 @@ export function SelectOutputSizeStep({
         setCurrentStep(CollageCreationStep.SelectOutputStep);
     }
 
+    const anyPrice = availableSizes.some((size) => collagePriceCents(constants, size) !== null);
+    const download = downloadPriceCents(constants);
+
     return (
         <div className="flex flex-col items-center gap-8 px-4">
             <div className="flex flex-row gap-3 sm:gap-4 justify-center items-stretch flex-wrap">
@@ -123,10 +129,20 @@ export function SelectOutputSizeStep({
                             <span className={cn("text-sm font-semibold", active && "text-primary")}>
                                 {availableSize.replace("x", " x ")}"
                             </span>
+                            {collagePriceCents(constants, availableSize) !== null && (
+                                <span className="text-sm text-muted-foreground">{formatDollars(collagePriceCents(constants, availableSize) as number)}</span>
+                            )}
                         </button>
                     );
                 })}
             </div>
+
+            {anyPrice && (
+                <p className="max-w-sm text-center text-sm text-muted-foreground">
+                    Prices are for the printed collage, before tax and shipping.
+                    {download !== null && <> A digital download is {formatDollars(download)}.</>}
+                </p>
+            )}
 
             {selectedSize && (
                 <>

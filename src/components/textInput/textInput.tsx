@@ -12,6 +12,8 @@ interface TextInputProps {
     disabled?: boolean;
     maxLength?: number;
     flex?: number;
+    /** The name screen readers announce when the box has no visible label. */
+    ariaLabel?: string;
 }
 
 const TextInput: React.FC<TextInputProps> = ({
@@ -25,6 +27,7 @@ const TextInput: React.FC<TextInputProps> = ({
     disabled,
     maxLength,
     flex,
+    ariaLabel,
 }) => {
     return (
         <Input
@@ -38,6 +41,7 @@ const TextInput: React.FC<TextInputProps> = ({
             placeholder={placeholder}
             disabled={disabled}
             maxLength={maxLength}
+            aria-label={ariaLabel}
         />
     );
 };

@@ -219,11 +219,12 @@ export function SelectOutputStep({
     return (
         <div className="flex flex-col justify-center">
             {type === CollageCreationType.Text ? (
-                <div className="flex flex-col items-center w-auto">
+                <div className="flex flex-col items-center gap-3 w-full max-w-md mx-auto px-4">
                     <TextInput
-                        maxWidth="50%"
+                        maxWidth="100%"
                         value={text}
-                        placeholder={"Enter text"}
+                        placeholder={"Type a word or a name"}
+                        ariaLabel={"The word or name for your collage"}
                         onChange={handleTextChange}
                     />
                     <GeneralButton text={"Next Step"} onClick={completedText} />

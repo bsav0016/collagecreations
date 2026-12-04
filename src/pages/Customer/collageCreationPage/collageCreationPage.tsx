@@ -13,6 +13,7 @@ import { PreviewStep } from "./steps/previewStep/previewStep";
 import { CreateCollageStep } from "./steps/createCollageStep/createCollageStep";
 import { SelectImagesStep } from "./steps/selectImagesStep/selectImagesStep";
 import { CollageCreationType } from "./enums/collageCreationType";
+import { stepSubtitle, stepTitle } from "./stepWording";
 import { OutputSize } from "./enums/OutputSize";
 import { SmallImageSize } from "./enums/SmallImageSize";
 import { SymbolOption } from "./interfaces/SymbolOption";
@@ -71,37 +72,8 @@ export function CollageCreation({ isAdmin = false }: CollageCreationPageProps) {
   const [smallImages, setSmallImages] = useState<string[]>(defaultSmallImages);
   const [color, setColor] = useState(defaultColor);
 
-  const title: string | null =
-    currentStep === CollageCreationStep.SelectTypeStep
-      ? "What should your collage show?"
-      : currentStep === CollageCreationStep.SelectOutputSizeStep
-        ? "Select Output Size"
-        : currentStep === CollageCreationStep.SelectOutputStep
-          ? "Select Output"
-          : currentStep === CollageCreationStep.SelectSmallSizeStep
-            ? "Select Small Image Sizes"
-            : currentStep === CollageCreationStep.PreviewStep
-              ? "Light / Dark Image Preview"
-              : currentStep === CollageCreationStep.SelectImagesStep
-                ? "Select Small Images"
-                : currentStep === CollageCreationStep.CreateCollageStep
-                  ? "Final Step!"
-                  : null;
-
-  const subtitle: string | null =
-    currentStep === CollageCreationStep.SelectTypeStep
-      ? "You need just 5 of your own photos to start. More photos make it richer."
-      : currentStep === CollageCreationStep.SelectOutputSizeStep
-      ? "This is the size, in inches, that your collage will print to (width x height)"
-      : currentStep === CollageCreationStep.SelectSmallSizeStep
-        ? "This is the size of the images that make up your collage (as compared to a US quarter)"
-        : currentStep === CollageCreationStep.PreviewStep
-          ? "This is an outline of how your collage will look. Click on any box you would like to be light instead of dark or vice versa"
-          : currentStep === CollageCreationStep.SelectImagesStep
-            ? "Please select at least 5 images. The more images you include, the more diversity your collage will have"
-            : currentStep === CollageCreationStep.CreateCollageStep
-              ? "Please give the server up to 2 minutes to process your images"
-              : null;
+  const title: string | null = stepTitle(currentStep, type);
+  const subtitle: string | null = stepSubtitle(currentStep, type);
 
   interface DatabaseFunctionSet {
     variable: any;
