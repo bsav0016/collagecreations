@@ -66,4 +66,23 @@ describe("the home page", () => {
         const section = screen.getByText("Choose Your Collage Type").closest("section")!;
         expect(within(section).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Words", "A symbol", "A photo"]);
     });
+
+    it("the big picture at the top offers a half-size copy to phones, and the full-size one to a mouse (it zooms)", () => {
+        open();
+        const hero = screen.getByRole("img", { name: "Words collage example" });
+        expect(hero.getAttribute("src")).toMatch(/exampleTextCollage.*\.png/);
+        expect(hero.getAttribute("srcset")).toMatch(/exampleTextCollage-1000.*\.webp 1000w, .*exampleTextCollage.*\.png 2067w/);
+        expect(hero.getAttribute("sizes")).toBe("(hover: hover) 2067px, 333px");
+        // on a 3x phone screen the browser needs width x 3 pixels: it must fit the half-size copy, or the phone would fetch the big picture anyway
+        expect(333 * 3).toBeLessThanOrEqual(1000);
+        expect(Number(/(\d+)px$/.exec(hero.getAttribute("sizes")!)?.[1]) * 3).toBeLessThanOrEqual(1000);
+    });
+
+    it("the three cards lower down use the half-size copies", () => {
+        open();
+        const section = screen.getByText("Choose Your Collage Type").closest("section")!;
+        const sources = within(section).getAllByRole("img").map((img) => img.getAttribute("src") ?? "");
+        expect(sources).toHaveLength(3);
+        for (const src of sources) expect(src).toMatch(/-1000.*\.webp/);
+    });
 });

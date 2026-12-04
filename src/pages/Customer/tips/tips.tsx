@@ -4,9 +4,9 @@ import Footer from '../../../layout/footer/footer';
 import ImageCollageTips from './components/imageCollageTips';
 import TextCollageTips from './components/textCollageTips';
 import SymbolCollageTips from './components/symbolCollageTips';
-import imageCollage from "../../../assets/exampleImageCollage.png";
-import textCollage from "../../../assets/exampleTextCollage.png";
-import symbolCollage from "../../../assets/exampleSymbolCollage.png";
+import imageCollage from "../../../assets/exampleImageCollage-1000.webp";
+import textCollage from "../../../assets/exampleTextCollage-1000.webp";
+import symbolCollage from "../../../assets/exampleSymbolCollage-1000.webp";
 import { CollageCreationType } from "../collageCreationPage/enums/collageCreationType";
 import { CollageTypeCard } from "../../../components/collageTypeCard/collageTypeCard";
 

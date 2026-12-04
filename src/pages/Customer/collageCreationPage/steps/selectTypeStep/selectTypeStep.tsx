@@ -1,6 +1,10 @@
 import imageCollage from "../../../../../assets/exampleImageCollage.png";
 import textCollage from "../../../../../assets/exampleTextCollage.png";
 import symbolCollage from "../../../../../assets/exampleSymbolCollage.png";
+// Half-size copies for the small cards (a card is at most 384 pixels wide): about a quarter of the weight, the same look. The full-size pictures stay for the zoom on the home page.
+import imageCollageSmall from "../../../../../assets/exampleImageCollage-1000.webp";
+import textCollageSmall from "../../../../../assets/exampleTextCollage-1000.webp";
+import symbolCollageSmall from "../../../../../assets/exampleSymbolCollage-1000.webp";
 import { CollageCreationType } from "../../enums/collageCreationType";
 import { CollageCreationStep } from "../../enums/collageCreationStep";
 import {
@@ -27,6 +31,8 @@ interface CollageTypeOption {
   /** The limits and options, shown under "Details" so they do not crowd the choice. */
   details: string[];
   image: any;
+  /** A half-size copy of `image` for small cards. */
+  imageSmall: string;
   popular?: boolean;
 }
 
@@ -43,6 +49,7 @@ export const COLLAGE_TYPE_OPTIONS: CollageTypeOption[] = [
       'Prints start at 12" x 12"',
     ],
     image: textCollage,
+    imageSmall: textCollageSmall,
     popular: true,
   },
   {
@@ -55,6 +62,7 @@ export const COLLAGE_TYPE_OPTIONS: CollageTypeOption[] = [
       "Four symbols to pick from, and you can ask us for a custom one",
     ],
     image: symbolCollage,
+    imageSmall: symbolCollageSmall,
   },
   {
     title: "A photo",
@@ -68,6 +76,7 @@ export const COLLAGE_TYPE_OPTIONS: CollageTypeOption[] = [
       "The most unique of the three",
     ],
     image: imageCollage,
+    imageSmall: imageCollageSmall,
   },
 ];
 
@@ -100,9 +109,10 @@ export function SelectTypeStep({
           </CardHeader>
           <CardContent>
             <img
-              src={option.image}
+              src={option.imageSmall}
               alt={`${option.title} collage example`}
               className="w-full rounded-md mb-4"
+              decoding="async"
             />
             <Button
               variant="default"

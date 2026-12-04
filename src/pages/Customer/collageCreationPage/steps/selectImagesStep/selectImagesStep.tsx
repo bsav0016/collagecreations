@@ -7,7 +7,6 @@ import { rotateImage, getCroppedImg, resizeImage } from "../../../../../utils/mo
 import { useLocalDatabase } from "../../../../../context/databaseContext";
 import ImageUpload from "../../../../../components/imageUpload/imageUpload";
 import imageCompression from 'browser-image-compression';
-import heic2any from 'heic2any';
 import CustomCropper from "../../../../../components/customCropper/customCropper";
 import CropperButton from "../../../../../components/cropperButton/cropperButton";
 import { ArrowRight, Check, RotateCw, SkipForward } from "lucide-react";
@@ -131,6 +130,8 @@ export function SelectImagesStep({
             } else if (file.type === 'image/png' || file.type === 'image/webp') {
                 imageUrl = URL.createObjectURL(file);
             } else if (fileIsHeic) {
+                // 1.3 MB, and only an iPhone-format photo needs it: fetched at this moment, not with every visit to the site.
+                const { default: heic2any } = await import('heic2any');
                 const convertedBlob = await heic2any({ blob: file, toType: 'image/png' }) as Blob[];
                 imageUrl = URL.createObjectURL(convertedBlob[0]);
             } else {

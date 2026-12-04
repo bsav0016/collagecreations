@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Navigate } from "react-router-dom";
-import Logo from "../../assets/medium-logo.png";
+import Logo from "../../assets/medium-logo.webp";
 import GeneralButton from "../../components/generalButton/generalButton";
 import { Input } from "../../components/ui/input";
 import { usePartnerAuth } from "../../context/partnerAuthContext";

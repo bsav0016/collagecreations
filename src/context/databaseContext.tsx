@@ -66,9 +66,6 @@ export const LocalDatabaseProvider: React.FC<LocalDatabaseProviderProps> = ({ ch
             const store = transaction.objectStore("images");
             store.put({ id: key, [key]: value });
 
-            transaction.oncomplete = () => {
-                console.log("Variable saved to IndexedDB");
-            };
             transaction.onerror = () => {
                 console.error("Error saving variable to IndexedDB");
             };
@@ -127,16 +124,8 @@ export const LocalDatabaseProvider: React.FC<LocalDatabaseProviderProps> = ({ ch
             const store = transaction.objectStore("images");
             const request = store.delete(key);
 
-            request.onsuccess = () => {
-                console.log(`Successfully deleted key: ${key}`);
-            };
-
             request.onerror = () => {
                 throw new Error(`Error deleting key: ${key}`);
-            };
-
-            transaction.oncomplete = () => {
-                console.log("Transaction for key deletion completed");
             };
 
             transaction.onerror = () => {

@@ -62,4 +62,9 @@ describe("the first step of the builder", () => {
         setup();
         for (const summary of Array.from(document.querySelectorAll("summary"))) expect(summary.className).toMatch(/\bpy-3\b/);
     });
+
+    it("the pictures on the three cards are the half-size copies (a card is at most 384 pixels wide)", () => {
+        setup();
+        for (const img of screen.getAllByRole("img")) expect(img.getAttribute("src")).toMatch(/-1000.*\.webp/);
+    });
 });

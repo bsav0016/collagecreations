@@ -4,6 +4,9 @@ import { cn } from "../../lib/utils";
 
 interface ZoomableImageProps {
     src: string;
+    /** Other sizes of the same picture, so a phone does not download the big one. */
+    srcSet?: string;
+    sizes?: string;
     alt: string;
     zoomScale?: number;
     className?: string;
@@ -13,7 +16,7 @@ interface ZoomableImageProps {
 // as its own component so the homepage hero can reuse it. Zoom is desktop-only, matching
 // the preview page's IS_DESKTOP gate -- on touch devices "hover" is ambiguous (a tap fires
 // both hover and click), so mobile just shows the image at rest instead.
-export function ZoomableImage({ src, alt, zoomScale = 2.2, className }: ZoomableImageProps) {
+export function ZoomableImage({ src, srcSet, sizes, alt, zoomScale = 2.2, className }: ZoomableImageProps) {
     const [zoomed, setZoomed] = useState(false);
 
     const handleMouseMove = (e: React.MouseEvent<HTMLImageElement>) => {
@@ -41,6 +44,8 @@ export function ZoomableImage({ src, alt, zoomScale = 2.2, className }: Zoomable
         <div className={cn("relative overflow-hidden rounded-xl border border-border shadow-lg", className)}>
             <img
                 src={src}
+                srcSet={srcSet}
+                sizes={sizes}
                 alt={alt}
                 className="w-full h-auto transition-transform duration-200 ease-out"
                 style={{ transform: `scale(${zoomed ? zoomScale : 1})` }}
