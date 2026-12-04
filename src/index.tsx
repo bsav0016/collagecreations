@@ -16,7 +16,7 @@ if (SENTRY_DSN) {
 
 if (import.meta.env.PROD) {
   // before the counter loads, so the very first visit with ?analytics=off is already left out
-  applyAnalyticsSwitch(window.location.search, (() => { try { return window.localStorage; } catch { return undefined; } })());
+  applyAnalyticsSwitch(window.location.search, (() => { try { return window.localStorage; } catch { return undefined; } })(), window.location.pathname);
   installAnalytics({ provider: ANALYTICS_PROVIDER, siteId: ANALYTICS_SITE_ID, src: ANALYTICS_SRC });
 }
 
