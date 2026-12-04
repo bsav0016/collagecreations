@@ -13,8 +13,11 @@ import Resolved from '../pages/Admin/resolved';
 import NotFound from '../pages/NotFound/notFound';
 import { CollageCreation } from '../pages/Customer/collageCreationPage/collageCreationPage';
 import Preview from '../pages/Customer/preview/preview';
+import { useLeaveStaffOutOfTheNumbers } from '../hooks/leaveStaffOutOfTheNumbers';
 
-const AdminRoutes: React.FC = () => (
+const AdminRoutes: React.FC = () => {
+  useLeaveStaffOutOfTheNumbers();
+  return (
   <Routes>
     <Route path="login" element={<Login />} />
     <Route path="admin-orders" element={<AdminOrders />} />
@@ -55,6 +58,7 @@ const AdminRoutes: React.FC = () => (
     <Route path="admin-preview" element={<Preview isAdmin={true} />} />
     <Route path="*" element={<NotFound />} />
   </Routes>
-);
+  );
+};
 
 export default AdminRoutes;

@@ -100,8 +100,40 @@ describe("applyAnalyticsSwitch", () => {
         expect(storage.items.size).toBe(0);
     });
 
+    it("a browser that opens an admin page is left out of the numbers", () => {
+        for (const path of ["/admin", "/admin/", "/admin/login", "/admin/admin-orders", "/admin/admin-order/12"]) {
+            const storage = fakeStorage();
+            expect(applyAnalyticsSwitch("", storage, path)).toBe("off");
+            expect(storage.items.get("umami.disabled")).toBe("1");
+        }
+    });
+
+    it("customer pages, partner pages and look-alike paths never opt a browser out", () => {
+        for (const path of ["", "/", "/collage/1", "/partner/login", "/photographers/", "/administrator", "/adminx", "/p/CODE", "/collect/", "/blog/admin"]) {
+            const storage = fakeStorage();
+            expect(applyAnalyticsSwitch("", storage, path)).toBeNull();
+            expect(storage.items.size).toBe(0);
+        }
+    });
+
+    it("an explicit ?analytics=on or =off in the address wins over the admin rule", () => {
+        const storage = fakeStorage();
+        storage.setItem("umami.disabled", "1");
+        expect(applyAnalyticsSwitch("?analytics=on", storage, "/admin/login")).toBe("on");
+        expect(storage.items.has("umami.disabled")).toBe(false);
+        expect(applyAnalyticsSwitch("?analytics=off", storage, "/collage/1")).toBe("off");
+        expect(storage.items.get("umami.disabled")).toBe("1");
+    });
+
+    it("an unrecognised ?analytics value on an admin page still leaves staff out", () => {
+        const storage = fakeStorage();
+        expect(applyAnalyticsSwitch("?analytics=maybe", storage, "/admin/login")).toBe("off");
+        expect(storage.items.get("umami.disabled")).toBe("1");
+    });
+
     it("never throws when storage is missing or blocked", () => {
         expect(applyAnalyticsSwitch("?analytics=off", undefined)).toBe("off");
+        expect(applyAnalyticsSwitch("", undefined, "/admin/login")).toBe("off");
         const blocked = { setItem: () => { throw new Error("blocked"); }, removeItem: () => { throw new Error("blocked"); } };
         expect(() => applyAnalyticsSwitch("?analytics=off", blocked)).not.toThrow();
         expect(() => applyAnalyticsSwitch("?analytics=on", blocked)).not.toThrow();

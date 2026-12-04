@@ -39,14 +39,20 @@ export function analyticsScript(config: AnalyticsConfig): AnalyticsScript | null
     return { src, attributes };
 }
 
+/** The admin area of the site. */
+export const STAFF_PATH = /^\/admin(\/|$)/;
+
 /**
  * Lets the owner leave their own visits out of the numbers: open the site once with ?analytics=off in a browser and that browser
  * stops being counted (this sets Umami's own opt-out flag, which the script checks); ?analytics=on turns counting back on.
  * Returns what it did, or null when the address has no such switch. Storage can be blocked, so this never throws.
  */
-export function applyAnalyticsSwitch(search: string, storage?: Pick<Storage, 'setItem' | 'removeItem'>): 'off' | 'on' | null {
-    const value = new URLSearchParams(search).get('analytics');
-    if (value !== 'off' && value !== 'on') return null;
+export function applyAnalyticsSwitch(search: string, storage?: Pick<Storage, 'setItem' | 'removeItem'>, pathname = ''): 'off' | 'on' | null {
+    const asked = new URLSearchParams(search).get('analytics');
+    // Opening any admin page leaves that browser out of the numbers too: only the owner and staff ever open those, never a customer.
+    // An explicit ?analytics=on or =off in the address still wins over that.
+    const value = asked === 'on' || asked === 'off' ? asked : STAFF_PATH.test(pathname) ? 'off' : null;
+    if (!value) return null;
     try {
         if (value === 'off') storage?.setItem('umami.disabled', '1');
         else storage?.removeItem('umami.disabled');
