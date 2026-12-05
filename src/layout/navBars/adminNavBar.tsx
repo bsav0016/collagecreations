@@ -57,7 +57,7 @@ function AdminNavBar() {
                     onClick={() => setMenuOpen(false)}
                 />
             )}
-            <nav className="w-full bg-background border-b border-border shadow-sm relative z-50">
+            <nav aria-label="Main" className="w-full bg-background border-b border-border shadow-sm relative z-50">
                 <div className="flex items-center p-4">
                     <div className={cn("hidden md:flex justify-center flex-1")}>
                         <Menubar>

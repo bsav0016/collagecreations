@@ -43,4 +43,9 @@ describe("the header", () => {
         expect(screen.queryByRole("button", { name: "Gift Ideas" })).toBeNull();
         expect(screen.getByRole("button", { name: "Toggle menu" }).getAttribute("aria-expanded")).toBe("false");
     });
+
+    it("names its navigation, so a screen reader can tell it from the footer's", () => {
+        open();
+        expect(screen.getByRole("navigation", { name: "Main" })).toBeTruthy();
+    });
 });
