@@ -7,6 +7,10 @@ import Home from "./pages/Customer/home/home";
 import { StartCollectionPage } from "./pages/Customer/collect/startCollectionPage";
 import { PhotographersPage } from "./pages/Customer/photographers/photographersPage";
 import { SelectTypeStep } from "./pages/Customer/collageCreationPage/steps/selectTypeStep/selectTypeStep";
+import Tips from "./pages/Customer/tips/tips";
+import Support from "./pages/Customer/support";
+import ExamplesPage from "./pages/Customer/examples/examplesPage";
+import { GiftsHubPage } from "./pages/Customer/gifts/giftPage";
 import NavBar from "./layout/navBars/navBar";
 import Footer from "./layout/footer/footer";
 import { CollageCreationType } from "./pages/Customer/collageCreationPage/enums/collageCreationType";
@@ -15,6 +19,7 @@ import { CollageCreationType } from "./pages/Customer/collageCreationPage/enums/
 // missing names, bad headings, wrong roles, labels, duplicate ids and so on. Colour contrast needs a real browser
 // (jsdom has no layout), so that is covered by themeContrast.test.ts and the browser checks instead.
 vi.mock("./context/customerAuthContext", () => ({ useCustomerAuth: () => ({ customerToken: null, customerEmail: "", signOut: vi.fn() }) }));
+vi.mock("./pages/Customer/collageCreationPage/presets", async (original) => ({ ...(await original<typeof import("./pages/Customer/collageCreationPage/presets")>()), useStartFromPreset: () => vi.fn() }));
 vi.mock("./utils/analytics", () => ({ trackEvent: vi.fn() }));
 vi.mock("./components/seasonBanner/seasonBanner", () => ({ SeasonBanner: () => null }));
 vi.mock("./context/databaseContext", () => ({ useLocalDatabase: () => ({ setVariable: vi.fn(), loadVariable: vi.fn(), deleteVariable: vi.fn() }) }));
@@ -35,6 +40,10 @@ const pages: [string, React.ReactElement][] = [
     ["the group collage page", <StartCollectionPage />],
     ["the photographers page", <PhotographersPage />],
     ["the first step of the builder", <SelectTypeStep setCurrentStep={vi.fn()} setType={vi.fn()} dbUtils={{ storeType: vi.fn() } as never} defaultType={CollageCreationType.Image} />],
+    ["the tips page", <Tips />],
+    ["the support page", <Support isCustomOrder={false} />],
+    ["the examples page", <ExamplesPage />],
+    ["the gift ideas page", <GiftsHubPage />],
     ["the header and footer", <><NavBar /><Footer /></>],
 ];
 

@@ -19,6 +19,8 @@ interface CollageTypeCardProps {
   type: CollageCreationType;
   image: string;
   imageAlt: string;
+  /** The button's words; each card on a page should say something different. */
+  buttonText?: string;
   children?: React.ReactNode;
 }
 
@@ -28,6 +30,7 @@ export function CollageTypeCard({
   type,
   image,
   imageAlt,
+  buttonText = "Get Started",
   children,
 }: CollageTypeCardProps) {
   const navigate = useNavigate();
@@ -40,14 +43,14 @@ export function CollageTypeCard({
   };
 
   return (
-    <article>
-      <Card className="w-full max-w-sm md:w-85 shadow-2xl -translate-y-2 border-2">
+    <article className="flex w-full max-w-sm md:w-85">
+      <Card className="w-full shadow-2xl border-2">
         <CardHeader className="text-center">
           <CardTitle>{title}</CardTitle>
           <CardDescription>{description}</CardDescription>
           <div className="flex justify-center">
             <GeneralButton
-              text="Get Started"
+              text={buttonText}
               onClick={handleGetStarted}
               variant="primary"
             />

@@ -103,7 +103,7 @@ function NavBar() {
               <MenubarTrigger
                 className={cn(isActive(["/regular-image-order", "/custom-order"]) && activeClass)}
               >
-                Other Order
+                Print a Photo
               </MenubarTrigger>
               <MenubarContent>
                 <MenubarItem onClick={() => handleNavigation("/regular-image-order")}>
@@ -187,7 +187,7 @@ function NavBar() {
               {label}
             </button>
           ))}
-          <div className="px-6 py-1 text-sm text-muted-foreground font-medium">Other Order</div>
+          <div className="px-6 py-1 text-sm text-muted-foreground font-medium">Print a Photo</div>
           <button
             onClick={() => handleNavigation("/regular-image-order")}
             className={cn("text-left px-8 py-2 hover:bg-muted", isActive("/regular-image-order") && activeClass)}
