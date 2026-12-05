@@ -167,7 +167,8 @@ export function SignInPanel({ onSignedIn, where = "page", gate = false }: SignIn
 
     return (
         <div className="flex flex-col items-center gap-3 w-full">
-            <div ref={googleButtonRef} className="min-h-[44px]" />
+            {/* Google draws this button in a frame. Saying the frame is light keeps it from getting a white box behind it in dark mode. */}
+            <div ref={googleButtonRef} className="min-h-[44px]" style={{ colorScheme: "light" }} />
 
             <GeneralButton
                 onClick={clickedMicrosoft}

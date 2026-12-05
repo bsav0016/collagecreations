@@ -148,7 +148,7 @@ export function GiftsHubPage(): React.ReactElement {
                 <ul className="mx-auto mt-8 grid max-w-3xl gap-4 text-left md:grid-cols-2">
                     {OCCASIONS.map((occasion) => (
                         <li key={occasion.path}>
-                            <Link to={`/${occasion.path}`} className="block rounded-md border border-border p-4 hover:border-primary/50">
+                            <Link to={`/${occasion.path}`} className="block h-full rounded-md border border-border p-4 hover:border-primary/50">
                                 <h2 className="text-xl font-semibold">{occasion.name}</h2>
                                 <p className="mt-1 text-muted-foreground">{occasion.heading}</p>
                             </Link>

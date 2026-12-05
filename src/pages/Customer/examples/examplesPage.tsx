@@ -48,13 +48,16 @@ function ExamplesPage(): React.ReactElement {
                 <h2 className="mt-12 text-2xl font-bold">More examples</h2>
                 <ul className="mx-auto mt-4 grid max-w-5xl grid-cols-2 gap-4 md:grid-cols-3">
                     {EXAMPLES.map((example) => (
-                        <li key={example.src}>
-                            <img src={example.src} alt={example.alt} loading="lazy" className="h-auto w-full rounded-md border border-border" />
+                        <li key={example.src} className="flex flex-col items-center">
+                            {/* Every picture sits in the same-shaped frame, so the rows line up whether it is a wide word or a tall heart. */}
+                            <div className="aspect-[4/3] w-full overflow-hidden rounded-md border border-border bg-muted/40">
+                                <img src={example.src} alt={example.alt} loading="lazy" className="h-full w-full object-contain" />
+                            </div>
                             <button
                                 type="button"
                                 onClick={() => void startFromPreset(EXAMPLE_PRESETS[example.key])}
                                 aria-label={`Make one like this: ${example.alt}`}
-                                className="mt-2 text-sm font-medium text-primary underline"
+                                className="mt-3 inline-flex min-h-11 items-center justify-center rounded-md border border-primary px-2 text-sm font-medium text-primary hover:bg-primary/10"
                             >
                                 Make one like this
                             </button>

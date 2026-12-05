@@ -81,6 +81,9 @@ function Support({ isCustomOrder }: SupportProps): React.ReactElement {
       <NavBar />
       <div className="text-center py-5">
         <MediumLogoHeader title={isCustomOrder ? "Custom Order" : "Support Page"} />
+        <p className="mx-auto mb-4 max-w-md px-4 text-muted-foreground">
+          We reply within 24 to 48 hours. You can also email <a href="mailto:support@collagecreations.org" className="underline">support@collagecreations.org</a>.
+        </p>
 
         <Form onSubmit={handleSubmit}>
           <FormField

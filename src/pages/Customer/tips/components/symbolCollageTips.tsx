@@ -2,13 +2,13 @@ import React from "react";
 
 const SymbolCollageTips: React.FC = () => {
     const tips = [
-        "Choosing a word with less characters generally will provide a better overall image.",
-        "Understand that the more small images you load, the longer it will take to create the output image, but the better variation you'll get.",
-        "Choose whether you want the small images to be scaled slightly larger (Step 3) BEFORE uploading any of your small images. Changing that selection will delete all of your small images due to the way they must be stored on the server."
+        "Simple shapes work best. A heart or a paw print makes a clearer picture than a detailed one.",
+        "The more photos you add, the more variety you get, but the longer your collage takes to make.",
+        "Decide how large the small pictures should be (Step 3) before you add your photos. If you change it afterwards, the photos you added are removed and you will need to add them again."
     ];
-    
+
     return (
-        <ol className="text-left space-y-2 list-decimal list-inside">
+        <ol className="text-left space-y-3 list-decimal pl-6">
             {tips.map((tip, index) => (
                 <li key={index} className="text-lg">{tip}</li>
             ))}
