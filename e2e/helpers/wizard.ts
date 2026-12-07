@@ -25,7 +25,7 @@ export async function startHeartCollage(page: Page) {
   await page.getByText('Medium', { exact: true }).click();
 
   // The server builds the grid for the symbol: a real request to the API.
-  await expect(page.getByRole('heading', { name: /Light \/ Dark Image Preview/ })).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByRole('heading', { name: 'Light and dark areas' })).toBeVisible({ timeout: 90_000 });
 }
 
 /** The whole collage journey up to the preview page, where a customer chooses to order or download. */
