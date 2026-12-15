@@ -30,7 +30,7 @@ vi.mock("../../../services/collectionService", async (original) => {
     return {
         ...real,
         createCollection: vi.fn(), getCollection: vi.fn(), addPhotos: vi.fn(), getManagedCollection: vi.fn(), updateCollection: vi.fn(),
-        deleteCollection: vi.fn(), deletePhoto: vi.fn(),
+        deleteCollection: vi.fn(), deletePhoto: vi.fn(), setPhotoStatus: vi.fn(),
     };
 });
 
@@ -52,8 +52,8 @@ const open = (path: string) =>
     );
 
 const info = (over = {}) => ({ title: "Sam and Alex", template: "guests", organizer_name: "Sam", message: "Add your favorites!", goal: 50, photo_count: 3, is_open: true, closes_on: null, ...over });
-const photo = (id: number, name = "") => ({ id, contributor_name: name, added_at: "2026-12-02T10:00:00Z" });
-const managed = (photos = [photo(1, "Mia"), photo(2)], over = {}) => ({ ...info({ photo_count: photos.length }), join_token: "JOIN", is_closed: false, max_photos: 600, photos, ...over });
+const photo = (id: number, name = "", status = "shown") => ({ id, contributor_name: name, added_at: "2026-12-02T10:00:00Z", status });
+const managed = (photos = [photo(1, "Mia"), photo(2)], over = {}) => ({ ...info({ photo_count: photos.length }), join_token: "JOIN", is_closed: false, max_photos: 600, wall_enabled: false, wall_token: null, approval_required: false, waiting_for_approval: 0, photos, ...over });
 const jpg = (name: string) => new File(["x"], name, { type: "image/jpeg" });
 const choose = (files: File[]) => fireEvent.change(screen.getByLabelText("Choose photos"), { target: { files } });
 
@@ -293,3 +293,81 @@ describe("getting the photos ready for the builder", () => {
     });
 });
 
+describe("the organizer's wall controls", () => {
+    const onWall = (photos = [photo(1, "Mia"), photo(2, "Jo", "pending")], over = {}) =>
+        managed(photos, { wall_enabled: true, wall_token: "WALL", approval_required: true, waiting_for_approval: photos.filter((p) => p.status === "pending").length, ...over });
+
+    beforeEach(() => {
+        vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, blob: async () => new Blob(["p"]) }) as unknown as Response));
+    });
+
+    it("offers to turn the wall on, and shows no approve or hide buttons before it has been", async () => {
+        api.getManagedCollection.mockResolvedValue(managed() as never);
+        api.updateCollection.mockResolvedValue(onWall([photo(1, "Mia")], { waiting_for_approval: 0 }) as never);
+        open("/collect/manage/MANAGE");
+        await screen.findByRole("heading", { name: "Sam and Alex" });
+        expect(screen.queryByRole("button", { name: /Hide photo/ })).toBeNull();
+        fireEvent.click(screen.getByRole("button", { name: "Turn on the live photo wall" }));
+        await waitFor(() => expect(api.updateCollection).toHaveBeenCalledWith("MANAGE", { wall_enabled: true }));
+        expect((await screen.findByLabelText("Link for the screen") as HTMLInputElement).value).toMatch(/\/collect\/wall\/WALL$/);
+        expect(trackEvent).toHaveBeenCalledWith("wall_turned_on");
+    });
+
+    it("pauses and resumes the wall", async () => {
+        api.getManagedCollection.mockResolvedValue(onWall() as never);
+        api.updateCollection.mockResolvedValue(onWall([photo(1, "Mia")], { wall_enabled: false }) as never);
+        open("/collect/manage/MANAGE");
+        fireEvent.click(await screen.findByRole("button", { name: "Pause the wall" }));
+        await waitFor(() => expect(api.updateCollection).toHaveBeenCalledWith("MANAGE", { wall_enabled: false }));
+        expect(await screen.findByRole("button", { name: "Turn the wall back on" })).toBeTruthy();
+        expect(screen.getByText(/The wall is paused/)).toBeTruthy();
+    });
+
+    it("switches approve-first on and off", async () => {
+        api.getManagedCollection.mockResolvedValue(onWall() as never);
+        api.updateCollection.mockResolvedValue(onWall([photo(1, "Mia")], { approval_required: false }) as never);
+        open("/collect/manage/MANAGE");
+        const box = (await screen.findByLabelText(/Approve photos before they show/)) as HTMLInputElement;
+        expect(box.checked).toBe(true);
+        fireEvent.click(box);
+        await waitFor(() => expect(api.updateCollection).toHaveBeenCalledWith("MANAGE", { approval_required: false }));
+    });
+
+    it("approves, hides and shows single photos, and approves everything waiting in one go", async () => {
+        api.getManagedCollection.mockResolvedValue(onWall([photo(1, "Mia"), photo(2, "Jo", "pending"), photo(3, "Al", "hidden"), photo(4, "Bo", "pending")]) as never);
+        api.setPhotoStatus.mockResolvedValue(undefined as never);
+        open("/collect/manage/MANAGE");
+        expect(await screen.findByText("2 photos are waiting for your approval")).toBeTruthy();
+        fireEvent.click(screen.getByRole("button", { name: "Hide photo 1 from the wall" }));
+        await waitFor(() => expect(api.setPhotoStatus).toHaveBeenCalledWith("MANAGE", 1, "hidden"));
+        fireEvent.click(screen.getByRole("button", { name: "Show photo 3 on the wall" }));
+        await waitFor(() => expect(api.setPhotoStatus).toHaveBeenCalledWith("MANAGE", 3, "shown"));
+        fireEvent.click(screen.getByRole("button", { name: "Approve photo 2" }));
+        await waitFor(() => expect(api.setPhotoStatus).toHaveBeenCalledWith("MANAGE", 2, "shown"));
+        api.setPhotoStatus.mockClear();
+        fireEvent.click(screen.getByRole("button", { name: "Approve all" }));
+        await waitFor(() => expect(api.setPhotoStatus).toHaveBeenCalledTimes(2));
+        expect(api.setPhotoStatus).toHaveBeenCalledWith("MANAGE", 2, "shown");
+        expect(api.setPhotoStatus).toHaveBeenCalledWith("MANAGE", 4, "shown");
+    });
+
+    it("sends a test photo as 'Test photo' and puts it straight on the wall even when approval is on", async () => {
+        api.getManagedCollection.mockResolvedValueOnce(onWall([photo(1, "Mia")]) as never).mockResolvedValue(onWall([photo(1, "Mia"), photo(9, "Test photo", "pending")]) as never);
+        api.addPhotos.mockResolvedValue({ added: 1, photo_count: 2, skipped: [] } as never);
+        api.setPhotoStatus.mockResolvedValue(undefined as never);
+        open("/collect/manage/MANAGE");
+        await screen.findByLabelText("Send a test photo");
+        fireEvent.change(screen.getByLabelText("Send a test photo"), { target: { files: [jpg("t.jpg")] } });
+        await waitFor(() => expect(api.addPhotos).toHaveBeenCalledWith("JOIN", [expect.any(File)], "Test photo"));
+        await waitFor(() => expect(api.setPhotoStatus).toHaveBeenCalledWith("MANAGE", 9, "shown"));
+    });
+
+    it("refuses a test file that is not a photo", async () => {
+        api.getManagedCollection.mockResolvedValue(onWall() as never);
+        open("/collect/manage/MANAGE");
+        await screen.findByLabelText("Send a test photo");
+        fireEvent.change(screen.getByLabelText("Send a test photo"), { target: { files: [new File(["x"], "a.txt", { type: "text/plain" })] } });
+        expect(await screen.findByRole("alert")).toBeTruthy();
+        expect(api.addPhotos).not.toHaveBeenCalled();
+    });
+});
