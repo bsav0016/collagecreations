@@ -30,6 +30,7 @@ import { CollectLandingPage } from '../pages/Customer/collect/collectLandingPage
 import { COLLECT_LANDINGS } from '../pages/Customer/collect/landings';
 import { JoinCollectionPage } from '../pages/Customer/collect/joinCollectionPage';
 import { ManageCollectionPage } from '../pages/Customer/collect/manageCollectionPage';
+import { WallPage } from '../pages/Customer/collect/wall/wallPage';
 
 const CustomerRoutes: React.FC = () => (
   <Routes>
@@ -55,6 +56,7 @@ const CustomerRoutes: React.FC = () => (
     ))}
     <Route path="collect/join/:token" element={<JoinCollectionPage />} />
     <Route path="collect/manage/:token" element={<ManageCollectionPage />} />
+    <Route path="collect/wall/:token" element={<WallPage />} />
     <Route path="gifts" element={<GiftsHubPage />} />
     {OCCASIONS.map((occasion) => (
       <Route key={occasion.path} path={occasion.path} element={<OccasionPage occasion={occasion} />} />

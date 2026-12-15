@@ -287,7 +287,10 @@ export interface paths {
         delete: operations["deleteManagedCollection"];
         options?: never;
         head?: never;
-        /** Change the title, message, goal, closing day, or close or reopen the collection */
+        /**
+         * Change the title, message, goal, closing day, the wall or approval, or close or reopen the collection
+         * @description `wall_enabled` turns the live photo wall on or off (its link is made the first time it is turned on). `approval_required` makes new photos wait for the organizer; turning it off shows every photo that was waiting.
+         */
         patch: operations["updateManagedCollection"];
         trace?: never;
     };
@@ -326,7 +329,8 @@ export interface paths {
         delete: operations["deleteManagedPhoto"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Show a photo on the wall, or hide it from the wall (it stays in the collection) */
+        patch: operations["updateManagedPhoto"];
         trace?: never;
     };
     "/api/collections/recover/": {
@@ -343,6 +347,43 @@ export interface paths {
          * @description Always answers 200 with the same message, whether or not the address is on a collection, so it cannot be used to look addresses up. Sends at most one email per address every 10 minutes, listing up to the 5 newest collections.
          */
         post: operations["recoverCollections"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/collections/wall/{wall_token}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The live photo wall: the photos on the wall after the last one a screen has
+         * @description Poll every few seconds with `after` set to the highest `order` received (0 the first time). `photos` are the photos on the wall with a higher order, at most one page; `has_more` says to ask again straight away. Send `revision` back as received: when it is not the current one, `shown_ids` lists every photo still on the wall, and the screen drops any it holds that are not in it. 409 means the organizer has the wall switched off.
+         */
+        get: operations["getCollectionWall"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/collections/wall/{wall_token}/photos/{photo_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One photo on the wall, as a JPEG (the larger copy when there is one) */
+        get: operations["getCollectionWallPhoto"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1075,7 +1116,7 @@ export interface components {
         AddCollectionPhotosRequest: {
             /** @description Up to 10 files. */
             photos: string[];
-            /** @description Shown only to the organizer. */
+            /** @description Shown to the organizer, and on the wall when the organizer turns the wall on. */
             contributor_name?: string;
         };
         AddWhiteRequest: {
@@ -1166,6 +1207,23 @@ export interface components {
             id: number;
             contributor_name: string;
             added_at: string;
+            /** @description shown, pending (waiting for approval) or hidden: whether the wall may show it. */
+            status: string;
+        };
+        CollectionWall: {
+            title: string;
+            organizer_name: string;
+            message: string;
+            /** @description Still taking photos, so the screen can show the "add yours" code. */
+            is_open: boolean;
+            /** @description What the "add yours" code points to. */
+            join_token: string;
+            /** @description Photos on the wall. */
+            photo_count: number;
+            revision: number;
+            has_more: boolean;
+            photos: components["schemas"]["WallPhoto"][];
+            shown_ids?: number[];
         };
         Constants: {
             AMOUNT_12_12_COLLAGE: number;
@@ -1265,7 +1323,16 @@ export interface components {
             /** @description The contributors' link. */
             join_token: string;
             is_closed: boolean;
+            /** @description How many photos it may hold; more when the wall is on. */
             max_photos: number;
+            /** @description The live photo wall is on. */
+            wall_enabled: boolean;
+            /** @description The wall's link, made the first time the wall is turned on; null before that. */
+            wall_token: string | null;
+            /** @description New photos wait for the organizer before they show on the wall. */
+            approval_required: boolean;
+            /** @description How many photos are waiting for approval. */
+            waiting_for_approval: number;
             /** @description True when the private link was emailed to the organizer. */
             has_email: boolean;
             /** @description When the collection and its photos are deleted: 30 days after the last photo, and never later than 60 days after it was started. */
@@ -1453,7 +1520,16 @@ export interface components {
             /** @description The contributors' link. */
             join_token: string;
             is_closed: boolean;
+            /** @description How many photos it may hold; more when the wall is on. */
             max_photos: number;
+            /** @description The live photo wall is on. */
+            wall_enabled: boolean;
+            /** @description The wall's link, made the first time the wall is turned on; null before that. */
+            wall_token: string | null;
+            /** @description New photos wait for the organizer before they show on the wall. */
+            approval_required: boolean;
+            /** @description How many photos are waiting for approval. */
+            waiting_for_approval: number;
             /** @description True when the private link was emailed to the organizer. */
             has_email: boolean;
             /** @description When the collection and its photos are deleted: 30 days after the last photo, and never later than 60 days after it was started. */
@@ -1898,6 +1974,11 @@ export interface components {
             goal?: number;
             closes_on?: string | null;
             is_closed?: boolean;
+            wall_enabled?: boolean;
+            approval_required?: boolean;
+        };
+        PatchedUpdatePhotoRequest: {
+            status?: components["schemas"]["UpdatePhotoRequestStatusEnum"];
         };
         PaymentCreated: {
             id: number;
@@ -2135,6 +2216,22 @@ export interface components {
             in_progress: boolean;
             resolved: boolean;
             is_custom_order: boolean;
+        };
+        /**
+         * @description * `shown` - shown
+         *     * `hidden` - hidden
+         * @enum {string}
+         */
+        UpdatePhotoRequestStatusEnum: "shown" | "hidden";
+        UpdatedPhoto: {
+            id: number;
+            status: string;
+        };
+        WallPhoto: {
+            id: number;
+            order: number;
+            contributor_name: string;
+            added_at: string;
         };
     };
     responses: never;
@@ -3013,6 +3110,52 @@ export interface operations {
             };
         };
     };
+    updateManagedPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                manage_token: string;
+                photo_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedUpdatePhotoRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedUpdatePhotoRequest"];
+                "multipart/form-data": components["schemas"]["PatchedUpdatePhotoRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdatedPhoto"];
+                };
+            };
+            /** @description Invalid parameters; `error` says what was wrong. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No such collection (or it was deleted). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     recoverCollections: {
         parameters: {
             query?: never;
@@ -3038,6 +3181,114 @@ export interface operations {
             };
             /** @description Invalid parameters; `error` says what was wrong. */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Too many requests from this address or account; the `Retry-After` header says how many seconds to wait. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Detail"];
+                };
+            };
+        };
+    };
+    getCollectionWall: {
+        parameters: {
+            query?: {
+                after?: number;
+                revision?: number;
+            };
+            header?: never;
+            path: {
+                wall_token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionWall"];
+                };
+            };
+            /** @description Invalid parameters; `error` says what was wrong. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No such collection (or it was deleted). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The organizer has the wall switched off. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Too many requests from this address or account; the `Retry-After` header says how many seconds to wait. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Detail"];
+                };
+            };
+        };
+    };
+    getCollectionWallPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                photo_id: number;
+                wall_token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The JPEG file. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such collection (or it was deleted). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The organizer has the wall switched off. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
