@@ -9,6 +9,7 @@ export type CollectionInfo = Schema<"Collection">;
 export type ManagedCollection = Schema<"ManagedCollection">;
 export type CreatedCollection = Schema<"CreatedCollection">;
 export type AddedPhotos = Schema<"AddedPhotos">;
+export type CollectionWall = Schema<"CollectionWall">;
 export type CollectionTemplate = "guests" | "gift" | "memorial" | "team" | "other";
 
 export interface NewCollection {
@@ -89,6 +90,22 @@ export const deletePhoto = (manageToken: string, photoId: number) =>
 
 /** Where one photo can be shown or fetched from (the organizer's link is the key). */
 export const photoUrl = (manageToken: string, photoId: number) => `${BACKEND_URL}${BASE}manage/${encodeURIComponent(manageToken)}/photos/${photoId}/`;
+
+// The live photo wall (backend api/requests/collection_wall.py): a screen at an event shows the photos as guests add them. It has its own
+// look-only link (the wall token), so it can show photos but cannot add, hide or delete anything.
+
+/** What a wall screen gets: the photos after the last one it has, and (when the revision it last saw is out of date) the ids still on the wall. */
+export const getWall = (wallToken: string, after = 0, revision?: number | null) => {
+    const query = new URLSearchParams({ after: String(after) });
+    if (revision != null) query.set("revision", String(revision));
+    return send<CollectionWall>(`wall/${encodeURIComponent(wallToken)}/?${query.toString()}`);
+};
+
+/** Where one picture on the wall is loaded from (the wall link is the key; the picture never changes, so the browser keeps it). */
+export const wallPhotoUrl = (wallToken: string, photoId: number) => `${BACKEND_URL}${BASE}wall/${encodeURIComponent(wallToken)}/photos/${photoId}/`;
+
+/** The address of the wall screen, on this site. */
+export const wallLink = (wallToken: string, origin = window.location.origin) => `${origin}/collect/wall/${encodeURIComponent(wallToken)}`;
 
 /** The address contributors open, on this site. */
 export const joinLink = (joinToken: string, origin = window.location.origin) => `${origin}/collect/join/${encodeURIComponent(joinToken)}`;

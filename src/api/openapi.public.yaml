@@ -635,8 +635,11 @@ paths:
           description: No such collection (or it was deleted).
     patch:
       operationId: updateManagedCollection
-      summary: Change the title, message, goal, closing day, or close or reopen the
-        collection
+      description: '`wall_enabled` turns the live photo wall on or off (its link is
+        made the first time it is turned on). `approval_required` makes new photos
+        wait for the organizer; turning it off shows every photo that was waiting.'
+      summary: Change the title, message, goal, closing day, the wall or approval,
+        or close or reopen the collection
       parameters:
       - in: path
         name: manage_token
@@ -792,6 +795,56 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: No such collection (or it was deleted).
+    patch:
+      operationId: updateManagedPhoto
+      summary: Show a photo on the wall, or hide it from the wall (it stays in the
+        collection)
+      parameters:
+      - in: path
+        name: manage_token
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: photo_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - collections
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUpdatePhotoRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUpdatePhotoRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUpdatePhotoRequest'
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdatedPhoto'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Invalid parameters; `error` says what was wrong.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No such collection (or it was deleted).
     delete:
       operationId: deleteManagedPhoto
       summary: Remove one photo from the collection
@@ -858,6 +911,110 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: Invalid parameters; `error` says what was wrong.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: Too many requests from this address or account; the `Retry-After`
+            header says how many seconds to wait.
+  /api/collections/wall/{wall_token}/:
+    get:
+      operationId: getCollectionWall
+      description: 'Poll every few seconds with `after` set to the highest `order`
+        received (0 the first time). `photos` are the photos on the wall with a higher
+        order, at most one page; `has_more` says to ask again straight away. Send
+        `revision` back as received: when it is not the current one, `shown_ids` lists
+        every photo still on the wall, and the screen drops any it holds that are
+        not in it. 409 means the organizer has the wall switched off.'
+      summary: 'The live photo wall: the photos on the wall after the last one a screen
+        has'
+      parameters:
+      - in: query
+        name: after
+        schema:
+          type: integer
+      - in: query
+        name: revision
+        schema:
+          type: integer
+      - in: path
+        name: wall_token
+        schema:
+          type: string
+        required: true
+      tags:
+      - collections
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CollectionWall'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Invalid parameters; `error` says what was wrong.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No such collection (or it was deleted).
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The organizer has the wall switched off.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: Too many requests from this address or account; the `Retry-After`
+            header says how many seconds to wait.
+  /api/collections/wall/{wall_token}/photos/{photo_id}/:
+    get:
+      operationId: getCollectionWallPhoto
+      summary: One photo on the wall, as a JPEG (the larger copy when there is one)
+      parameters:
+      - in: path
+        name: photo_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: wall_token
+        schema:
+          type: string
+        required: true
+      tags:
+      - collections
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          description: The JPEG file.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No such collection (or it was deleted).
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The organizer has the wall switched off.
         '429':
           content:
             application/json:
@@ -2342,7 +2499,8 @@ components:
           description: Up to 10 files.
         contributor_name:
           type: string
-          description: Shown only to the organizer.
+          description: Shown to the organizer, and on the wall when the organizer
+            turns the wall on.
       required:
       - photos
     AddWhiteRequest:
@@ -2551,10 +2709,56 @@ components:
           type: string
         added_at:
           type: string
+        status:
+          type: string
+          description: 'shown, pending (waiting for approval) or hidden: whether the
+            wall may show it.'
       required:
       - added_at
       - contributor_name
       - id
+      - status
+    CollectionWall:
+      type: object
+      properties:
+        title:
+          type: string
+        organizer_name:
+          type: string
+        message:
+          type: string
+        is_open:
+          type: boolean
+          description: Still taking photos, so the screen can show the "add yours"
+            code.
+        join_token:
+          type: string
+          description: What the "add yours" code points to.
+        photo_count:
+          type: integer
+          description: Photos on the wall.
+        revision:
+          type: integer
+        has_more:
+          type: boolean
+        photos:
+          type: array
+          items:
+            $ref: '#/components/schemas/WallPhoto'
+        shown_ids:
+          type: array
+          items:
+            type: integer
+      required:
+      - has_more
+      - is_open
+      - join_token
+      - message
+      - organizer_name
+      - photo_count
+      - photos
+      - revision
+      - title
     Constants:
       type: object
       properties:
@@ -2769,6 +2973,21 @@ components:
           type: boolean
         max_photos:
           type: integer
+          description: How many photos it may hold; more when the wall is on.
+        wall_enabled:
+          type: boolean
+          description: The live photo wall is on.
+        wall_token:
+          type: string
+          nullable: true
+          description: The wall's link, made the first time the wall is turned on;
+            null before that.
+        approval_required:
+          type: boolean
+          description: New photos wait for the organizer before they show on the wall.
+        waiting_for_approval:
+          type: integer
+          description: How many photos are waiting for approval.
         has_email:
           type: boolean
           description: True when the private link was emailed to the organizer.
@@ -2786,6 +3005,7 @@ components:
           type: boolean
           description: False when no address was given or the email could not go out.
       required:
+      - approval_required
       - closes_on
       - email_sent
       - expires_at
@@ -2802,6 +3022,9 @@ components:
       - photos
       - template
       - title
+      - waiting_for_approval
+      - wall_enabled
+      - wall_token
     CustomerExport:
       type: object
       properties:
@@ -3195,6 +3418,21 @@ components:
           type: boolean
         max_photos:
           type: integer
+          description: How many photos it may hold; more when the wall is on.
+        wall_enabled:
+          type: boolean
+          description: The live photo wall is on.
+        wall_token:
+          type: string
+          nullable: true
+          description: The wall's link, made the first time the wall is turned on;
+            null before that.
+        approval_required:
+          type: boolean
+          description: New photos wait for the organizer before they show on the wall.
+        waiting_for_approval:
+          type: integer
+          description: How many photos are waiting for approval.
         has_email:
           type: boolean
           description: True when the private link was emailed to the organizer.
@@ -3207,6 +3445,7 @@ components:
           items:
             $ref: '#/components/schemas/CollectionPhotoInfo'
       required:
+      - approval_required
       - closes_on
       - expires_at
       - goal
@@ -3221,6 +3460,9 @@ components:
       - photos
       - template
       - title
+      - waiting_for_approval
+      - wall_enabled
+      - wall_token
     MessageOnly:
       type: object
       properties:
@@ -4201,6 +4443,15 @@ components:
           nullable: true
         is_closed:
           type: boolean
+        wall_enabled:
+          type: boolean
+        approval_required:
+          type: boolean
+    PatchedUpdatePhotoRequest:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/UpdatePhotoRequestStatusEnum'
     PaymentCreated:
       type: object
       properties:
@@ -4790,6 +5041,40 @@ components:
       - in_progress
       - is_custom_order
       - resolved
+    UpdatePhotoRequestStatusEnum:
+      enum:
+      - shown
+      - hidden
+      type: string
+      description: |-
+        * `shown` - shown
+        * `hidden` - hidden
+    UpdatedPhoto:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+      required:
+      - id
+      - status
+    WallPhoto:
+      type: object
+      properties:
+        id:
+          type: integer
+        order:
+          type: integer
+        contributor_name:
+          type: string
+        added_at:
+          type: string
+      required:
+      - added_at
+      - contributor_name
+      - id
+      - order
   securitySchemes:
     customerAuth:
       type: apiKey
