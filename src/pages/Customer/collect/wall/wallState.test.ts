@@ -3,7 +3,7 @@ import type { CollectionWall } from "../../../../services/collectionService";
 import { applyWall, dwellMs, emptyWall, GRID_LIMIT, newestForGrid, pickNext, unseenCount, type WallPhoto } from "./wallState";
 
 const answer = (over: Partial<CollectionWall> = {}): CollectionWall => ({
-    title: "Sam and Alex", organizer_name: "Sam", message: "Add yours!", is_open: true, join_token: "JOIN", photo_count: 0, revision: 0, has_more: false,
+    title: "Sam and Alex", organizer_name: "Sam", message: "Add yours!", event_date: null, is_open: true, join_token: "JOIN", photo_count: 0, revision: 0, has_more: false,
     photos: [], ...over,
 });
 const p = (id: number, order = id, name = "") => ({ id, order, contributor_name: name, added_at: "2026-12-12T20:00:00Z" });
@@ -15,7 +15,7 @@ describe("applyWall", () => {
         expect(state.photos.map((photo) => [photo.id, photo.name])).toEqual([[1, "Aunt May"], [2, "Joe"]]);
         expect(state.after).toBe(2);
         expect(state.revision).toBe(3);
-        expect(state.meta).toEqual({ title: "Sam and Alex", organizerName: "Sam", message: "Add yours!", isOpen: true, joinToken: "JOIN" });
+        expect(state.meta).toEqual({ title: "Sam and Alex", organizerName: "Sam", message: "Add yours!", eventDate: null, isOpen: true, joinToken: "JOIN" });
     });
 
     it("adds later photos to what it holds and asks for news after the highest number", () => {

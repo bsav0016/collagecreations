@@ -4,7 +4,7 @@ import { CollectionError, type CollectionWall } from "../../../../services/colle
 import { POLL_MS, useWall } from "./useWall";
 
 const answer = (over: Partial<CollectionWall> = {}): CollectionWall => ({
-    title: "Sam and Alex", organizer_name: "", message: "", is_open: true, join_token: "JOIN", photo_count: 0, revision: 0, has_more: false, photos: [], ...over,
+    title: "Sam and Alex", organizer_name: "", message: "", event_date: null, is_open: true, join_token: "JOIN", photo_count: 0, revision: 0, has_more: false, photos: [], ...over,
 });
 const photo = (id: number) => ({ id, order: id, contributor_name: "", added_at: "2026-12-12T20:00:00Z" });
 const run = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });

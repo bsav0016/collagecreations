@@ -11,7 +11,7 @@ vi.mock("../../../../services/collectionService", async (original) => ({ ...(awa
 
 const api = vi.mocked(service);
 const answer = (over: Partial<service.CollectionWall> = {}): service.CollectionWall => ({
-    title: "Sam and Alex", organizer_name: "Sam", message: "", is_open: true, join_token: "JOIN", photo_count: 0, revision: 0, has_more: false, photos: [], ...over,
+    title: "Sam and Alex", organizer_name: "Sam", message: "", event_date: null, is_open: true, join_token: "JOIN", photo_count: 0, revision: 0, has_more: false, photos: [], ...over,
 });
 const photo = (id: number, name = "") => ({ id, order: id, contributor_name: name, added_at: "2026-12-12T20:00:00Z" });
 const run = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });

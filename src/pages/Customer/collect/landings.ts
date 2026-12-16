@@ -26,7 +26,7 @@ export interface CollectLanding {
 export const COLLECT_LANDINGS: CollectLanding[] = [
     {
         path: "collect/wedding-guest-photos",
-        kind: "guests",
+        kind: "wedding",
         title: "Wedding Guest Photo Collage: Guests Add Photos | Collage Creations",
         description:
             "Put a QR code on every table and let wedding guests add their photos from their phones. You turn them all into one custom collage. No app, no account.",

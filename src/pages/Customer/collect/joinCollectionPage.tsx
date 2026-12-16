@@ -6,6 +6,7 @@ import Footer from "../../../layout/footer/footer";
 import GeneralButton from "../../../components/generalButton/generalButton";
 import { trackEvent } from "../../../utils/analytics";
 import { addPhotos, CollectionError, getCollection, type CollectionInfo } from "../../../services/collectionService";
+import { longDay } from "./collectMeta";
 import { inBatches, looksLikePhoto, shrinkForUpload } from "../../../utils/collectionPhotos";
 
 const NAME_KEY = "cc.contributor";
@@ -124,9 +125,11 @@ export function JoinCollectionPage(): React.ReactElement {
 
     const percent = Math.min(100, Math.round((count / Math.max(collection.goal, 1)) * 100));
     const busy = progress !== null;
+    const wedding = collection.template === "wedding";
     return (
         <Shell title={collection.title}>
-            <h1 className="mx-auto max-w-2xl text-4xl font-bold">{collection.title}</h1>
+            <h1 className="mx-auto max-w-2xl text-4xl font-bold">{wedding ? `Add your photos to ${collection.title}` : collection.title}</h1>
+            {collection.event_date && <p className="mt-2 text-lg text-muted-foreground">{longDay(collection.event_date)}</p>}
             {collection.organizer_name && <p className="mt-2 text-muted-foreground">from {collection.organizer_name}</p>}
             {collection.message && <p className="mx-auto mt-4 max-w-xl text-lg">{collection.message}</p>}
 
@@ -169,8 +172,13 @@ export function JoinCollectionPage(): React.ReactElement {
                 </div>
             )}
 
-            <p className="mx-auto mt-10 max-w-md text-sm text-muted-foreground">
-                Only the person who started this can see the photos. Nobody else who adds photos sees yours.
+            {(wedding || collection.wall_enabled) && (
+                <p className="mx-auto mt-8 max-w-md rounded-md border border-border bg-muted/40 p-3 text-sm">
+                    Photos you add may be shown on a screen at the event. Please only add photos you are happy for the other guests to see.
+                </p>
+            )}
+            <p className="mx-auto mt-6 max-w-md text-sm text-muted-foreground">
+                {wedding || collection.wall_enabled ? "Apart from the screen at the event, only the person who started this can see the photos." : "Only the person who started this can see the photos."} Nobody else who adds photos sees yours.
             </p>
             <p className="mt-4 text-sm text-muted-foreground">
                 Want to make a collage like this for your own event? <Link to="/collect" className="underline">Start a collection</Link>.

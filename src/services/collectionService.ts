@@ -10,7 +10,7 @@ export type ManagedCollection = Schema<"ManagedCollection">;
 export type CreatedCollection = Schema<"CreatedCollection">;
 export type AddedPhotos = Schema<"AddedPhotos">;
 export type CollectionWall = Schema<"CollectionWall">;
-export type CollectionTemplate = "guests" | "gift" | "memorial" | "team" | "other";
+export type CollectionTemplate = "wedding" | "guests" | "gift" | "memorial" | "team" | "other";
 
 export interface NewCollection {
     title: string;
@@ -19,6 +19,8 @@ export interface NewCollection {
     message?: string;
     goal?: number;
     closes_on?: string;
+    /** The day of the event (YYYY-MM-DD). */
+    event_date?: string;
     /** Optional: the private link is emailed here. */
     email?: string;
 }
@@ -73,7 +75,7 @@ export function addPhotos(joinToken: string, files: Blob[], contributorName = ""
 
 export const getManagedCollection = (manageToken: string) => send<ManagedCollection>(`manage/${encodeURIComponent(manageToken)}/`);
 
-export const updateCollection = (manageToken: string, changes: Partial<NewCollection> & { is_closed?: boolean; wall_enabled?: boolean; approval_required?: boolean }) =>
+export const updateCollection = (manageToken: string, changes: Partial<NewCollection> & { is_closed?: boolean; event_date?: string | null; wall_enabled?: boolean; approval_required?: boolean }) =>
     send<ManagedCollection>(`manage/${encodeURIComponent(manageToken)}/`, json("PATCH", changes));
 
 /** Emails the organizer their private link and the link to share. Throws CollectionError (429 when asked again too soon). */
