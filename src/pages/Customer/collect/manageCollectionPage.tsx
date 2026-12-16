@@ -9,13 +9,13 @@ import { toastRef } from "../../../context/toastContext/toastContext";
 import { useConstants } from "../../../context/constantsContext";
 import { useLocalDatabase } from "../../../context/databaseContext";
 import { trackEvent } from "../../../utils/analytics";
-import { squareTile } from "../../../utils/collectionPhotos";
+import { looksLikePhoto, shrinkForUpload, squareTile } from "../../../utils/collectionPhotos";
 import { longDate } from "./collectMeta";
 import { databaseUtils } from "../collageCreationPage/databaseUtils";
 import { CollageCreationStep } from "../collageCreationPage/enums/collageCreationStep";
 import {
-    deleteCollection, deletePhoto, emailCollectionLink, forgetCollection, getManagedCollection, joinLink, manageLink, photoUrl, rememberCollection,
-    updateCollection, type ManagedCollection,
+    addPhotos, deleteCollection, deletePhoto, emailCollectionLink, forgetCollection, getManagedCollection, joinLink, manageLink, photoUrl, rememberCollection,
+    setPhotoStatus, updateCollection, wallLink, type ManagedCollection,
 } from "../../../services/collectionService";
 
 /** Fewest photos worth turning into a collage (the builder asks for at least this many). */
@@ -116,6 +116,39 @@ export function ManageCollectionPage(): React.ReactElement {
         if (collection) setCollection(await updateCollection(token, { is_closed: !collection.is_closed }));
     });
 
+    /** Switches the wall on or off (off is "pause": the screen shows a message and carries on by itself when it is back). */
+    const setWall = (on: boolean) => run(async () => {
+        setCollection(await updateCollection(token, { wall_enabled: on }));
+        if (on) trackEvent("wall_turned_on");
+    });
+
+    const setApproval = (required: boolean) => run(async () => {
+        setCollection(await updateCollection(token, { approval_required: required }));
+    });
+
+    const setStatus = (id: number, status: "shown" | "hidden") => run(async () => {
+        await setPhotoStatus(token, id, status);
+        await refresh();
+    });
+
+    const approveAll = () => run(async () => {
+        const waiting = collection?.photos.filter((p) => p.status === "pending") ?? [];
+        for (const photo of waiting) await setPhotoStatus(token, photo.id, "shown");
+        await refresh();
+    });
+
+    /** Adds a picture as "Test photo" and puts it straight on the wall, so the organizer can check the screen before guests arrive. */
+    const sendTestPhoto = (file: File | undefined) => run(async () => {
+        if (!file || !collection) return;
+        if (!looksLikePhoto(file)) throw new Error("That file is not a photo.");
+        const before = new Set(collection.photos.map((p) => p.id));
+        await addPhotos(collection.join_token, [await shrinkForUpload(file)], "Test photo");
+        const latest = await getManagedCollection(token);
+        for (const added of latest.photos.filter((p) => !before.has(p.id) && p.status === "pending")) await setPhotoStatus(token, added.id, "shown");
+        await refresh();
+        toastRef.current?.("Test photo sent. It should appear on the wall within a few seconds. Remove it from the list below when you are done.", "success");
+    });
+
     const confirmDelete = () => {
         toastRef.current?.("Delete this collection and every photo in it? This cannot be undone.", "info", () => {
             void run(async () => {
@@ -189,6 +222,39 @@ export function ManageCollectionPage(): React.ReactElement {
                     </p>
                 </section>
 
+                <section className="mx-auto mt-6 max-w-xl rounded-md border border-border p-4 text-left" aria-label="Live photo wall">
+                    <h2 className="text-xl font-bold">Live photo wall <span className="text-sm font-normal text-muted-foreground">(optional)</span></h2>
+                    <p className="mt-1 text-muted-foreground">Show the photos on a TV or projector as guests add them, with each guest's first name.</p>
+                    {!collection.wall_token ? (
+                        <div className="mt-3">
+                            <GeneralButton text="Turn on the live photo wall" variant="primary" onClick={() => void setWall(true)} />
+                        </div>
+                    ) : (
+                        <>
+                            <p className="mt-2 font-semibold">{collection.wall_enabled ? "The wall is on" : "The wall is paused: screens show a message and carry on by themselves when you turn it back on"}</p>
+                            <input readOnly value={wallLink(collection.wall_token)} aria-label="Link for the screen" className="mt-2 w-full rounded-md border border-border bg-muted/40 p-2" onFocus={(e) => e.currentTarget.select()} />
+                            <p className="mt-1 text-sm text-muted-foreground">Open this link in a browser on the screen. Anyone who has it can watch the wall (but not add or remove anything), so share it only with whoever runs the screen.</p>
+                            <div className="mt-2 flex flex-wrap gap-1">
+                                <GeneralButton text="Copy screen link" variant="ghost" onClick={() => void copy(wallLink(collection.wall_token!))} />
+                                <a href={wallLink(collection.wall_token)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-md px-3 py-2 underline">Open the wall</a>
+                                <GeneralButton text={collection.wall_enabled ? "Pause the wall" : "Turn the wall back on"} variant="ghost" onClick={() => void setWall(!collection.wall_enabled)} />
+                            </div>
+                            <label className="mt-3 flex items-start gap-2">
+                                <input type="checkbox" checked={collection.approval_required} onChange={(e) => void setApproval(e.target.checked)} className="mt-1" />
+                                <span>
+                                    <strong>Approve photos before they show</strong>
+                                    <span className="block text-sm text-muted-foreground">New photos wait for you. Turning this off shows everything waiting right away.</span>
+                                </span>
+                            </label>
+                            <label className="mt-3 block">
+                                <span className="font-semibold">Check the screen</span>
+                                <span className="block text-sm text-muted-foreground">Pick any photo to send it to the wall as "Test photo", then remove it from the list below.</span>
+                                <input type="file" accept="image/*" aria-label="Send a test photo" onChange={(e) => { void sendTestPhoto(e.target.files?.[0]); e.target.value = ""; }} className="mt-1" />
+                            </label>
+                        </>
+                    )}
+                </section>
+
                 <section className="mx-auto mt-6 max-w-3xl" aria-label="Photos">
                     <h2 className="text-xl font-bold">2. Photos so far</h2>
                     <div className="mx-auto mt-2 max-w-md">
@@ -201,6 +267,12 @@ export function ManageCollectionPage(): React.ReactElement {
                         <GeneralButton text="Refresh" variant="ghost" onClick={() => void refresh()} />
                         <GeneralButton text={collection.is_closed ? "Take photos again" : "Stop taking photos"} variant="ghost" onClick={() => void toggleClosed()} />
                     </div>
+                    {collection.wall_token && collection.waiting_for_approval > 0 && (
+                        <div className="mt-3 flex flex-wrap items-center justify-center gap-2 rounded-md bg-muted/60 p-2" role="status">
+                            <span>{collection.waiting_for_approval} {collection.waiting_for_approval === 1 ? "photo is" : "photos are"} waiting for your approval</span>
+                            <GeneralButton text="Approve all" variant="ghost" onClick={() => void approveAll()} />
+                        </div>
+                    )}
                     {count === 0 ? (
                         <p className="mt-4 text-muted-foreground">No photos yet. Share the link above and they will show up here.</p>
                     ) : (
@@ -210,6 +282,13 @@ export function ManageCollectionPage(): React.ReactElement {
                                     <img src={photoUrl(token, photo.id)} alt={photo.contributor_name ? `Added by ${photo.contributor_name}` : "A photo someone added"} loading="lazy" className="aspect-square w-full rounded-md object-cover" />
                                     <button type="button" aria-label={`Remove photo ${photo.id}`} onClick={() => void remove(photo.id)} className="absolute right-1 top-1 rounded-full bg-black/70 px-2 text-white">x</button>
                                     {photo.contributor_name && <span className="block truncate text-xs text-muted-foreground">{photo.contributor_name}</span>}
+                                    {collection.wall_token && (
+                                        <span className="mt-1 flex flex-wrap items-center justify-center gap-1 text-xs">
+                                            {photo.status === "pending" && <><span className="font-semibold">Waiting</span><button type="button" className="underline" aria-label={`Approve photo ${photo.id}`} onClick={() => void setStatus(photo.id, "shown")}>Approve</button></>}
+                                            {photo.status === "shown" && <button type="button" className="underline" aria-label={`Hide photo ${photo.id} from the wall`} onClick={() => void setStatus(photo.id, "hidden")}>Hide</button>}
+                                            {photo.status === "hidden" && <><span className="font-semibold">Hidden</span><button type="button" className="underline" aria-label={`Show photo ${photo.id} on the wall`} onClick={() => void setStatus(photo.id, "shown")}>Show</button></>}
+                                        </span>
+                                    )}
                                 </li>
                             ))}
                         </ul>

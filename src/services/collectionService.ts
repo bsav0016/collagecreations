@@ -73,7 +73,7 @@ export function addPhotos(joinToken: string, files: Blob[], contributorName = ""
 
 export const getManagedCollection = (manageToken: string) => send<ManagedCollection>(`manage/${encodeURIComponent(manageToken)}/`);
 
-export const updateCollection = (manageToken: string, changes: Partial<NewCollection> & { is_closed?: boolean }) =>
+export const updateCollection = (manageToken: string, changes: Partial<NewCollection> & { is_closed?: boolean; wall_enabled?: boolean; approval_required?: boolean }) =>
     send<ManagedCollection>(`manage/${encodeURIComponent(manageToken)}/`, json("PATCH", changes));
 
 /** Emails the organizer their private link and the link to share. Throws CollectionError (429 when asked again too soon). */
@@ -87,6 +87,10 @@ export const deleteCollection = (manageToken: string) => send<void>(`manage/${en
 
 export const deletePhoto = (manageToken: string, photoId: number) =>
     send<void>(`manage/${encodeURIComponent(manageToken)}/photos/${photoId}/`, { method: "DELETE" });
+
+/** Shows a photo on the wall (also approves it) or hides it from the wall. The photo stays in the collection either way. */
+export const setPhotoStatus = (manageToken: string, photoId: number, status: "shown" | "hidden") =>
+    send<void>(`manage/${encodeURIComponent(manageToken)}/photos/${photoId}/`, json("PATCH", { status }));
 
 /** Where one photo can be shown or fetched from (the organizer's link is the key). */
 export const photoUrl = (manageToken: string, photoId: number) => `${BACKEND_URL}${BASE}manage/${encodeURIComponent(manageToken)}/photos/${photoId}/`;
