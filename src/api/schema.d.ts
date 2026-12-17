@@ -294,6 +294,26 @@ export interface paths {
         patch: operations["updateManagedCollection"];
         trace?: never;
     };
+    "/api/collections/manage/{manage_token}/download/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every photo of the collection in one zip
+         * @description The largest copy kept of each photo (the wall-size one when there is one), numbered in the order they came and named with the guest. Limited per address.
+         */
+        get: operations["downloadCollectionPhotos"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/collections/manage/{manage_token}/email/": {
         parameters: {
             query?: never;
@@ -1337,6 +1357,12 @@ export interface components {
             is_closed: boolean;
             /** @description How many photos it may hold; more when the wall is on. */
             max_photos: number;
+            /** @description Days it is kept after the last photo (a wedding is kept longer). */
+            keep_days: number;
+            /** @description Most days it is ever kept after it was started. */
+            longest_days: number;
+            /** @description Days before the end that the organizer is emailed, if they gave an address. */
+            reminder_days: number;
             /** @description The wall's link, made the first time the wall is turned on; null before that. */
             wall_token: string | null;
             /** @description New photos wait for the organizer before they show on the wall. */
@@ -1345,7 +1371,7 @@ export interface components {
             waiting_for_approval: number;
             /** @description True when the private link was emailed to the organizer. */
             has_email: boolean;
-            /** @description When the collection and its photos are deleted: 30 days after the last photo, and never later than 60 days after it was started. */
+            /** @description When the collection and its photos are deleted: `keep_days` after the last photo, and never later than `longest_days` after it was started. */
             expires_at: string;
             photos: components["schemas"]["CollectionPhotoInfo"][];
             manage_token: string;
@@ -1536,6 +1562,12 @@ export interface components {
             is_closed: boolean;
             /** @description How many photos it may hold; more when the wall is on. */
             max_photos: number;
+            /** @description Days it is kept after the last photo (a wedding is kept longer). */
+            keep_days: number;
+            /** @description Most days it is ever kept after it was started. */
+            longest_days: number;
+            /** @description Days before the end that the organizer is emailed, if they gave an address. */
+            reminder_days: number;
             /** @description The wall's link, made the first time the wall is turned on; null before that. */
             wall_token: string | null;
             /** @description New photos wait for the organizer before they show on the wall. */
@@ -1544,7 +1576,7 @@ export interface components {
             waiting_for_approval: number;
             /** @description True when the private link was emailed to the organizer. */
             has_email: boolean;
-            /** @description When the collection and its photos are deleted: 30 days after the last photo, and never later than 60 days after it was started. */
+            /** @description When the collection and its photos are deleted: `keep_days` after the last photo, and never later than `longest_days` after it was started. */
             expires_at: string;
             photos: components["schemas"]["CollectionPhotoInfo"][];
         };
@@ -2996,6 +3028,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    downloadCollectionPhotos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                manage_token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The zip file. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such collection (or it was deleted). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Too many requests from this address or account; the `Retry-After` header says how many seconds to wait. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Detail"];
                 };
             };
         };

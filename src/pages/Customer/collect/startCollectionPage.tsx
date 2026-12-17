@@ -5,7 +5,7 @@ import NavBar from "../../../layout/navBars/navBar";
 import Footer from "../../../layout/footer/footer";
 import GeneralButton from "../../../components/generalButton/generalButton";
 import { SITE_URL } from "../../../utils/seo";
-import { COLLECT, LIFETIME } from "./collectMeta";
+import { COLLECT, LIFETIME, WEDDING_LIFETIME } from "./collectMeta";
 import { COLLECT_LANDINGS } from "./landings";
 import { trackEvent } from "../../../utils/analytics";
 import {
@@ -217,6 +217,7 @@ export function StartCollectionPage(): React.ReactElement {
                                 <input className={input} type="date" value={closesOn} onChange={(e) => setClosesOn(e.target.value)} />
                             </label>
                         </div>
+                        {kind.template === "wedding" && <p className="text-sm text-muted-foreground">{WEDDING_LIFETIME}</p>}
                         {error && <p role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-red-800">{error}</p>}
                         <div className="flex justify-center">
                             <GeneralButton type="submit" text={busy ? "Starting..." : "Start the collection"} variant="primary" size="lg" disabled={busy || (kind.template === "wedding" ? !nameOne.trim() || !nameTwo.trim() : !title.trim())} />

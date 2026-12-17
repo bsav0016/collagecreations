@@ -10,11 +10,11 @@ import { useConstants } from "../../../context/constantsContext";
 import { useLocalDatabase } from "../../../context/databaseContext";
 import { trackEvent } from "../../../utils/analytics";
 import { looksLikePhoto, shrinkForUpload, squareTile } from "../../../utils/collectionPhotos";
-import { longDate, longDay } from "./collectMeta";
+import { COLLAGE_MAX_PHOTOS, keepWords, longDate, longDay, spreadEvenly } from "./collectMeta";
 import { databaseUtils } from "../collageCreationPage/databaseUtils";
 import { CollageCreationStep } from "../collageCreationPage/enums/collageCreationStep";
 import {
-    addPhotos, deleteCollection, deletePhoto, emailCollectionLink, forgetCollection, getManagedCollection, joinLink, manageLink, photoUrl, rememberCollection,
+    addPhotos, deleteCollection, downloadUrl, deletePhoto, emailCollectionLink, forgetCollection, getManagedCollection, joinLink, manageLink, photoUrl, rememberCollection,
     setPhotoStatus, updateCollection, wallLink, type ManagedCollection,
 } from "../../../services/collectionService";
 
@@ -159,17 +159,25 @@ export function ManageCollectionPage(): React.ReactElement {
         });
     };
 
+    /** Closes the night: the wall stops and no more photos are taken (they can be turned back on). */
+    const endTheNight = () => run(async () => {
+        setCollection(await updateCollection(token, { wall_enabled: false, is_closed: true }));
+        trackEvent("collection_night_ended");
+    });
+
     const makeCollage = () => run(async () => {
         if (!collection) return;
         const pixels = Number(constants?.PPI) || DEFAULT_PPI;
-        setPreparing({ done: 0, total: collection.photos.length });
+        // Photos hidden from the wall were left out on purpose; a long night is spread evenly so the collage covers all of it.
+        const chosen = spreadEvenly(collection.photos.filter((p) => p.status !== "hidden"), COLLAGE_MAX_PHOTOS);
+        setPreparing({ done: 0, total: chosen.length });
         try {
-            const tiles = await prepareTiles(collection.photos.map((p) => photoUrl(token, p.id)), pixels, (done) => setPreparing({ done, total: collection.photos.length }));
+            const tiles = await prepareTiles(chosen.map((p) => photoUrl(token, p.id)), pixels, (done) => setPreparing({ done, total: chosen.length }));
             await databaseUtils(setVariable, loadVariable).storeSmallImages(tiles);
         } finally {
             setPreparing(null);
         }
-        trackEvent("collection_sent_to_builder", { photos: collection.photos.length });
+        trackEvent("collection_sent_to_builder", { photos: chosen.length });
         navigate(`/collage/${CollageCreationStep.SelectTypeStep}`);
     });
 
@@ -185,6 +193,8 @@ export function ManageCollectionPage(): React.ReactElement {
 
     const link = joinLink(collection.join_token);
     const count = collection.photos.length;
+    const usable = collection.photos.filter((p) => p.status !== "hidden").length;
+    const nightOn = collection.template === "wedding" || collection.wall_token !== null;
     const percent = Math.min(100, Math.round((count / Math.max(collection.goal, 1)) * 100));
     return (
         <Page>
@@ -217,8 +227,8 @@ export function ManageCollectionPage(): React.ReactElement {
                         </form>
                     )}
                     <p className="mt-3 text-sm text-muted-foreground">
-                        This collection and its photos are deleted on <strong>{longDate(collection.expires_at)}</strong>: 30 days after the last photo is added, and never more than 60 days after it was started.
-                        {collection.has_email ? " We will email you 7 days before." : " Give your email and we will warn you 7 days before."} You can also delete it any time.
+                        This collection and its photos are deleted on <strong>{longDate(collection.expires_at)}</strong>: {keepWords(collection.keep_days)} after the last photo is added, and never more than {keepWords(collection.longest_days)} after it was started.
+                        {collection.has_email ? ` We will email you ${keepWords(collection.reminder_days)} before.` : ` Give your email and we will warn you ${keepWords(collection.reminder_days)} before.`} You can also delete it any time.
                     </p>
                 </section>
 
@@ -296,13 +306,23 @@ export function ManageCollectionPage(): React.ReactElement {
                 </section>
 
                 <section className="mx-auto mt-8 max-w-xl" aria-label="Make the collage">
-                    <h2 className="text-xl font-bold">3. Make the collage</h2>
+                    <h2 className="text-xl font-bold">{nightOn ? "3. When the night is over" : "3. Make the collage"}</h2>
                     <p className="mt-1 text-muted-foreground">
-                        {count >= MIN_PHOTOS ? "Choose a word, name, heart or photo to fill with these photos. You can come back for more photos first." : `Add at least ${MIN_PHOTOS} photos to get started.`}
+                        {usable >= MIN_PHOTOS ? "Choose a word, name, heart or photo to fill with these photos. You can come back for more photos first." : `Add at least ${MIN_PHOTOS} photos to get started.`}
                     </p>
+                    {usable > COLLAGE_MAX_PHOTOS && (
+                        <p className="mt-1 text-sm text-muted-foreground">A collage can use {COLLAGE_MAX_PHOTOS} photos, so we will pick {COLLAGE_MAX_PHOTOS} spread evenly through the night. Hide or remove photos above to choose which ones.</p>
+                    )}
+                    {collection.photos.length > usable && <p className="mt-1 text-sm text-muted-foreground">Photos you hid from the wall are left out of the collage.</p>}
                     <div className="mt-3 flex justify-center">
-                        <GeneralButton text={preparing ? `Getting photos ready: ${preparing.done} of ${preparing.total}` : "Make a collage with these photos"} variant="primary" size="lg" disabled={count < MIN_PHOTOS || preparing !== null} onClick={() => void makeCollage()} />
+                        <GeneralButton text={preparing ? `Getting photos ready: ${preparing.done} of ${preparing.total}` : "Make a collage with these photos"} variant="primary" size="lg" disabled={usable < MIN_PHOTOS || preparing !== null} onClick={() => void makeCollage()} />
                     </div>
+                    {nightOn && count > 0 && (
+                        <div className="mt-4 flex flex-wrap justify-center gap-1">
+                            <a href={downloadUrl(token)} download className="inline-flex items-center rounded-md border border-border px-3 py-2 underline">Download all {count} photos (zip)</a>
+                            {(collection.wall_enabled || collection.is_open) && <GeneralButton text="End the night: close the wall and stop taking photos" variant="ghost" onClick={() => void endTheNight()} />}
+                        </div>
+                    )}
                 </section>
 
                 {error && <p role="alert" className="mx-auto mt-4 max-w-xl rounded-md border border-red-300 bg-red-50 p-3 text-red-800">{error}</p>}

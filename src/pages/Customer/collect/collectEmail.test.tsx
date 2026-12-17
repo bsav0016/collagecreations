@@ -39,7 +39,7 @@ const open = (path: string) =>
 const photo = (id: number) => ({ id, contributor_name: "", added_at: "2026-12-02T10:00:00Z" });
 const managed = (over = {}) => ({
     title: "Sam and Alex", template: "guests", organizer_name: "", message: "", goal: 50, photo_count: 2, is_open: true, closes_on: null,
-    join_token: "JOIN", is_closed: false, has_email: false, expires_at: "2027-01-05T12:00:00Z", max_photos: 600, photos: [photo(1), photo(2)], ...over,
+    join_token: "JOIN", is_closed: false, has_email: false, expires_at: "2027-01-05T12:00:00Z", max_photos: 600, keep_days: 30, longest_days: 60, reminder_days: 7, photos: [photo(1), photo(2)], ...over,
 });
 const managePage = async (over = {}) => {
     api.getManagedCollection.mockResolvedValue(managed(over) as never);
