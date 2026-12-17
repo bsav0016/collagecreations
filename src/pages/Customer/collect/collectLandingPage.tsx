@@ -7,7 +7,7 @@ import GeneralButton from "../../../components/generalButton/generalButton";
 import { SITE_URL } from "../../../utils/seo";
 import { EXAMPLE_IMAGES } from "../gifts/giftPage";
 import type { CollectLanding } from "./landings";
-import { LIFETIME } from "./collectMeta";
+import { LIFETIME, WEDDING_LIFETIME } from "./collectMeta";
 
 /** A search landing page for one kind of group collage: what it is for, ideas, how it works, and a button that opens /collect with that kind chosen. */
 export function CollectLandingPage({ landing }: { landing: CollectLanding }): React.ReactElement {
@@ -52,7 +52,7 @@ export function CollectLandingPage({ landing }: { landing: CollectLanding }): Re
                 </ol>
                 <p className="mx-auto mt-6 max-w-xl text-muted-foreground">{landing.tip}</p>
                 <p className="mx-auto mt-4 max-w-xl text-sm text-muted-foreground">
-                    {LIFETIME} You can delete it any time.
+                    {landing.kind === "wedding" ? WEDDING_LIFETIME : LIFETIME} You can delete it any time.
                 </p>
 
                 <div className="mt-8 flex justify-center">

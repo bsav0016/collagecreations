@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { trackEvent } from "../../../../utils/analytics";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as service from "../../../../services/collectionService";
 import { WallPage } from "./wallPage";
@@ -9,6 +10,7 @@ import { WallPage } from "./wallPage";
 vi.mock("qrcode", () => ({ default: { toDataURL: vi.fn(async () => "data:image/png;base64,QR") } }));
 vi.mock("../../../../services/collectionService", async (original) => ({ ...(await original<typeof import("../../../../services/collectionService")>()), getWall: vi.fn() }));
 
+vi.mock("../../../../utils/analytics", () => ({ trackEvent: vi.fn() }));
 const api = vi.mocked(service);
 const answer = (over: Partial<service.CollectionWall> = {}): service.CollectionWall => ({
     title: "Sam and Alex", organizer_name: "Sam", message: "", event_date: null, is_open: true, join_token: "JOIN", photo_count: 0, revision: 0, has_more: false, photos: [], ...over,
@@ -188,5 +190,24 @@ describe("the wall screen", () => {
         await run(0);
         expect(screen.getByRole("button", { name: "Full screen" })).toBeTruthy();
         Object.defineProperty(document, "fullscreenEnabled", { value: undefined, configurable: true });
+    });
+});
+
+describe("counting screens", () => {
+    it("counts a screen once when it first has a wall to show, however many times it asks for news", async () => {
+        vi.mocked(trackEvent).mockClear();
+        api.getWall.mockResolvedValue(answer({ photos: [photo(1, "Mia")], photo_count: 1 }));
+        open();
+        await run(0);
+        await run(9000);
+        expect(vi.mocked(trackEvent).mock.calls.filter(([name]) => name === "wall_opened")).toHaveLength(1);
+    });
+
+    it("does not count a wall that was not found", async () => {
+        vi.mocked(trackEvent).mockClear();
+        api.getWall.mockRejectedValue(new service.CollectionError(404, "gone"));
+        open();
+        await run(0);
+        expect(vi.mocked(trackEvent)).not.toHaveBeenCalledWith("wall_opened");
     });
 });

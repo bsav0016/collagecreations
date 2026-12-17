@@ -46,7 +46,31 @@ export const COLLECT_LANDINGS: CollectLanding[] = [
             "Print the QR card, or send the link. Guests add photos from their phone, with no app and no account.",
             "You look through the photos, remove any you do not want, and choose a word, name or heart to fill with them.",
         ],
-        tip: "Ask for photos, not only posed shots: the candid ones from the dance floor are the ones people love in a collage. Only you can see the photos guests add.",
+        tip: "Ask for photos, not only posed shots: the candid ones from the dance floor are the ones people love in a collage. Only you can see the photos guests add, unless you choose to show them on a screen.",
+    },
+    {
+        path: "collect/wedding-photo-wall",
+        kind: "wedding",
+        title: "Wedding Photo Wall: Guest Photos Live on a Screen | Collage Creations",
+        description:
+            "Guests scan a QR code and their photos appear on the reception screen as they take them. Free, no app. Afterward, turn them all into one custom collage.",
+        example: "forever",
+        heading: "A live photo wall for your wedding reception",
+        intro:
+            "Put a screen at the reception and watch your guests' photos show up on it, one by one, with each guest's name. Guests add photos from their own phones by scanning a code. After the night, the same photos become one collage you can keep.",
+        button: "Start a wedding photo wall",
+        ideas: [
+            { title: "Photos on the screen as they are taken", text: "Open the wall page on a TV, projector or laptop. New photos jump to the front, then it cycles through the older ones." },
+            { title: "You approve first", text: "New photos wait for you by default, so nothing surprising goes on a big screen. You can approve, hide or remove any photo from your phone." },
+            { title: "A code on every table", text: "Print the table card. Guests point their camera at it and add photos in a minute, with no app and no account." },
+            { title: "Then keep them", text: "At the end of the night, download every photo, or turn them into one collage as a word, your names or a heart. We keep your wedding collection for 12 months." },
+        ],
+        steps: [
+            "Start a wedding collection with your names and the date. Turn on the live photo wall and open its link on the screen.",
+            "Print the table card. Guests scan the code and add photos from their phones. You approve them as they come.",
+            "When the night is over, download the photos or turn them into a collage.",
+        ],
+        tip: "Open the wall on the screen before the event and send a test photo from your collection page, so you know it works on the venue's internet and screen.",
     },
     {
         path: "collect/group-gift-collage",

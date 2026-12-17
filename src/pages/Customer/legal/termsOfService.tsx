@@ -3,7 +3,7 @@ import LegalPageLayout from './legalPageLayout';
 
 function TermsOfService(): React.ReactElement {
   return (
-    <LegalPageLayout title="Terms of Service" lastUpdated="September 24, 2026">
+    <LegalPageLayout title="Terms of Service" lastUpdated="December 17, 2026">
       <p>
         These Terms of Service ("Terms") govern your use of collagecreations.org (the "Site")
         and any purchase you make through it (together, the "Service"), operated by Collage
@@ -119,20 +119,58 @@ function TermsOfService(): React.ReactElement {
         paid for that order.
       </p>
 
-      <h2>11. Changes to These Terms</h2>
+      <h2>11. Shared Collections and the Live Photo Wall</h2>
+      <p>
+        A shared collection lets you (the "organizer") share a link so that other people
+        ("guests") can add photos to it from their phones. You may also turn on a live photo
+        wall, which shows the photos on a screen. If you start a collection or add photos to one,
+        these terms apply as well.
+      </p>
+      <ul>
+        <li>
+          <strong>Organizers</strong> are responsible for who they share the link with, for
+          telling their guests that photos may be shown on a screen, and for what is shown on it.
+          Turning on the option to approve each photo first, and hiding or removing photos, are
+          the tools for that. The wall link lets anyone who has it watch the wall, so share it only
+          with the people running the screen.
+        </li>
+        <li>
+          <strong>Guests</strong> should only add photos they took or have permission to share,
+          and that they are happy for the other guests to see. A guest keeps ownership of their
+          photos and gives us, and the organizer, a limited license to store them, show them on the
+          wall, and use them to make the organizer's collage.
+        </li>
+        <li>
+          Photos must not be illegal, hateful, obscene, or infringe anyone's rights. We may remove
+          any photo, or a collection, that breaks these terms, and we will remove a photo of a
+          person who asks us to.
+        </li>
+        <li>
+          A collection and its photos are deleted automatically (see our{' '}
+          <a href="/privacy">Privacy Policy</a>). The organizer should download or turn the
+          photos into a collage before then; we cannot recover photos once deleted.
+        </li>
+        <li>
+          The live photo wall is provided as is. It depends on the venue's internet connection
+          and on the screen's browser, so please test it before your event and have a plan if it
+          does not work on the day.
+        </li>
+      </ul>
+
+      <h2>12. Changes to These Terms</h2>
       <p>
         We may update these Terms from time to time. If we make material changes, we'll update
         the "Last updated" date above. Continuing to use the Service after a change means you
         accept the updated Terms.
       </p>
 
-      <h2>12. Governing Law</h2>
+      <h2>13. Governing Law</h2>
       <p>
         These Terms are governed by the laws of the State of Hawaii, without regard to its
         conflict-of-law principles.
       </p>
 
-      <h2>13. Contact</h2>
+      <h2>14. Contact</h2>
       <p>
         Questions about these Terms? Reach out through our <a href="/support">Support</a> page.
       </p>

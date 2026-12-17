@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { CollectLandingPage } from "./collectLandingPage";
 import { StartCollectionPage, KINDS } from "./startCollectionPage";
 import { COLLECT_LANDINGS } from "./landings";
-import { COLLECT, LIFETIME } from "./collectMeta";
+import { COLLECT, LIFETIME, WEDDING_LIFETIME } from "./collectMeta";
 import { buildSitemap, PUBLIC_ROUTES } from "../../../utils/seo";
 import { EXAMPLE_IMAGES } from "../gifts/giftPage";
 
@@ -75,7 +75,8 @@ describe("the group-collage landing pages", () => {
         for (const landing of COLLECT_LANDINGS) {
             document.body.innerHTML = "";
             open(`/${landing.path}`);
-            expect(screen.getByText(new RegExp(LIFETIME.slice(0, 60)))).toBeTruthy();
+            const words = landing.kind === "wedding" ? WEDDING_LIFETIME : LIFETIME;
+            expect(screen.getByText(new RegExp(words.slice(0, 60)))).toBeTruthy();
         }
     });
 
@@ -112,10 +113,19 @@ describe("the start page", () => {
         expect(screen.getByLabelText("Start a collection")).toBeTruthy();
     });
 
+    it("say a wedding is kept 12 months on every wedding page, and 30 days on the others", () => {
+        const { unmount } = open(`/${wedding.path}`);
+        expect(screen.getByText(/kept 12 months after the last photo/)).toBeTruthy();
+        unmount();
+        open(`/${gift.path}`);
+        expect(screen.getByText(/kept 30 days after the last photo/)).toBeTruthy();
+        expect(screen.queryByText(/12 months/)).toBeNull();
+    });
+
     it("lists its landing pages as a sentence, with the links separated", () => {
         open("/collect");
         const sentence = screen.getByText(/^Ideas:/).textContent;
-        expect(sentence).toBe("Ideas: wedding collection or group gift.");
+        expect(sentence).toBe("Ideas: wedding collection or wedding photo wall or group gift.");
     });
 
     it("links to each landing page", () => {
