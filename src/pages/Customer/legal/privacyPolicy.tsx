@@ -3,7 +3,7 @@ import LegalPageLayout from './legalPageLayout';
 
 function PrivacyPolicy(): React.ReactElement {
   return (
-    <LegalPageLayout title="Privacy Policy" lastUpdated="November 19, 2026">
+    <LegalPageLayout title="Privacy Policy" lastUpdated="December 17, 2026">
       <p>
         This Privacy Policy explains what information Collage Creations ("we," "us," or "our")
         collects through collagecreations.org (the "Site"), why we collect it, and how it's
@@ -26,6 +26,12 @@ function PrivacyPolicy(): React.ReactElement {
         <li>
           <strong>The photos you upload:</strong> to build your collage or print. We also
           generate a smaller, watermarked preview so you can review your order before paying.
+        </li>
+        <li>
+          <strong>Photos added to a shared collection:</strong> if you start a shared collection,
+          or add photos to one by its link (see Section 4), we receive those photos, and the
+          first name or nickname a guest chooses to give with them, and, if the organizer gives
+          one, an email address.
         </li>
         <li>
           <strong>Payment information:</strong> handled directly by our payment processor,
@@ -68,7 +74,59 @@ function PrivacyPolicy(): React.ReactElement {
         records (such as the order number and amount) for accounting purposes.
       </p>
 
-      <h2>4. Who We Share Information With</h2>
+      <h2>4. Shared Collections and the Live Photo Wall</h2>
+      <p>
+        A shared collection lets an organizer (for example, a couple planning a wedding) share a
+        link so that other people can add photos from their own phones, with no account. This
+        section explains what happens to those photos.
+      </p>
+      <ul>
+        <li>
+          <strong>What we store:</strong> each photo is resized, turned upright, and saved without
+          its location data. If the organizer has switched on the live photo wall, we also keep a
+          larger copy for the screen. If a guest gives a name, we store it with their photo. We do
+          not use face recognition and we do not use these photos for anything except running the
+          collection.
+        </li>
+        <li>
+          <strong>Who can see the photos:</strong> the organizer, through a private link, can see
+          every photo, remove photos, download them, and turn them into a collage. Guests who add
+          photos cannot see each other's photos. Everyone who has a collection's wall link can
+          watch the wall (see below); we treat the wall link as an unlisted link, not a secret.
+        </li>
+        <li>
+          <strong>The live photo wall:</strong> when the organizer turns it on, photos are shown on
+          a screen, such as a TV or projector at an event, to everyone who can see it, along with
+          the first name the guest gave. The organizer can ask to approve each photo before it
+          shows (this is on by default for weddings), hide a photo, remove it, or pause the wall at
+          any time. The upload page tells guests that their photos may be shown on a screen.
+        </li>
+        <li>
+          <strong>Faces and children:</strong> photos taken at events often show people, including
+          children, who did not add the photo themselves. The organizer decides who is invited to
+          add photos and is responsible for telling their guests. Please only add photos you are
+          happy for the other guests to see. If a photo shows you or your child and you want it
+          taken down, ask the organizer, or contact <a href="/support">Support</a> and we will
+          remove it.
+        </li>
+        <li>
+          <strong>How long we keep them:</strong> a shared collection and every photo in it are
+          deleted 30 days after the last photo is added, and never more than 60 days after the
+          collection was started. A wedding collection is kept longer, because it is a keepsake:
+          12 months after the last photo is added, and never more than 18 months after it was
+          started. The organizer can delete a collection at any time, and if they gave us an
+          email address we warn them before it is deleted (7 days ahead, or 30 days for a
+          wedding).
+        </li>
+        <li>
+          <strong>The organizer's email address</strong>, if they give one, is used to send the
+          private link, the warning before deletion, and, for a wedding, one email the day after
+          the event saying how many photos were added and what to do next. We use it for nothing
+          else and it is deleted with the collection.
+        </li>
+      </ul>
+
+      <h2>5. Who We Share Information With</h2>
       <p>
         We share information only with the service providers we need to run the Service,
         including:
@@ -93,19 +151,20 @@ function PrivacyPolicy(): React.ReactElement {
         safety of Collage Creations, our customers, or others.
       </p>
 
-      <h2>5. Cookies and Local Storage</h2>
+      <h2>6. Cookies and Local Storage</h2>
       <p>
         The Site uses your browser's local storage to remember things like your in-progress
-        order and cart contents between steps of checkout, and to keep you signed in for up to
-        30 days if you've signed in. We don't use advertising cookies. To see how many people visit
+        order and cart contents between steps of checkout, to keep you signed in for up to
+        30 days if you've signed in, and to remember the first name you gave when adding photos to a
+        collection and the collections you started on this device. We don't use advertising cookies. To see how many people visit
         the Site and which pages and links bring them here, we use a privacy-focused visitor
         counter that sets no cookies, keeps no profile of you and counts page views in aggregate
         (it also reads the campaign name in a link's address, if there is one). It also counts a
-        few steps, such as a collage being started or an order being completed, as plain totals
+        few steps, such as a collage being started, a collection or its photo wall being started, or an order being completed, as plain totals
         with no personal details attached. It is not used to identify you.
       </p>
 
-      <h2>6. Data Security</h2>
+      <h2>7. Data Security</h2>
       <p>
         We use reasonable technical and organizational measures to protect your information,
         including encrypting connections to the Site and never handling raw card numbers
@@ -113,14 +172,14 @@ function PrivacyPolicy(): React.ReactElement {
         can't guarantee absolute security.
       </p>
 
-      <h2>7. Children's Privacy</h2>
+      <h2>8. Children's Privacy</h2>
       <p>
         The Service is not directed to children under 13, and we don't knowingly collect
         personal information from children under 13. If you believe a child has provided us
         information, please contact us so we can delete it.
       </p>
 
-      <h2>8. Your Choices</h2>
+      <h2>9. Your Choices</h2>
       <p>
         If you have an account, you can download a copy of the information we hold about you, or
         delete your account, from the My Orders page. Deleting your account removes your saved
@@ -132,13 +191,13 @@ function PrivacyPolicy(): React.ReactElement {
         immediately.
       </p>
 
-      <h2>9. Changes to This Policy</h2>
+      <h2>10. Changes to This Policy</h2>
       <p>
         We may update this Privacy Policy from time to time. If we make material changes, we'll
         update the "Last updated" date above.
       </p>
 
-      <h2>10. Contact</h2>
+      <h2>11. Contact</h2>
       <p>
         Questions about this Privacy Policy? Reach out through our{' '}
         <a href="/support">Support</a> page.

@@ -96,6 +96,7 @@ export type AnalyticsEvent =
     | 'collection_photos_added'
     | 'collection_sent_to_builder'
     | 'wall_turned_on'
+    | 'wall_opened'
     | 'collection_night_ended'
     | 'partner_link_visit'
     | 'partner_discount_applied'

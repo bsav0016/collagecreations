@@ -4,6 +4,7 @@ import { Helmet } from "react-helmet-async";
 import QRCode from "qrcode";
 import { joinLink, wallPhotoUrl } from "../../../../services/collectionService";
 import { longDay } from "../collectMeta";
+import { trackEvent } from "../../../../utils/analytics";
 import { useWall } from "./useWall";
 import { dwellMs, newestForGrid, pickNext, unseenCount, type WallMeta, type WallPhoto } from "./wallState";
 
@@ -179,6 +180,14 @@ export function WallPage(): React.ReactElement {
     const [fullscreen, setFullscreen] = useState(false);
     const idle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
     useAwake();
+
+    // Counted once per screen, the first time it has a wall to show (not on every poll, and not twice under StrictMode).
+    const counted = useRef(false);
+    useEffect(() => {
+        if (status !== "live" || counted.current) return;
+        counted.current = true;
+        trackEvent("wall_opened");
+    }, [status]);
 
     const wake = useCallback(() => {
         setShowControls(true);
