@@ -53,7 +53,7 @@ const open = (path: string) =>
 
 const info = (over = {}) => ({ title: "Sam and Alex", template: "guests", organizer_name: "Sam", message: "Add your favorites!", goal: 50, photo_count: 3, is_open: true, closes_on: null, ...over });
 const photo = (id: number, name = "", status = "shown") => ({ id, contributor_name: name, added_at: "2026-12-02T10:00:00Z", status });
-const managed = (photos = [photo(1, "Mia"), photo(2)], over = {}) => ({ ...info({ photo_count: photos.length }), join_token: "JOIN", is_closed: false, max_photos: 600, wall_enabled: false, wall_token: null, approval_required: false, waiting_for_approval: 0, photos, ...over });
+const managed = (photos = [photo(1, "Mia"), photo(2)], over = {}) => ({ ...info({ photo_count: photos.length }), join_token: "JOIN", is_closed: false, max_photos: 600, keep_days: 30, longest_days: 60, reminder_days: 7, wall_enabled: false, wall_token: null, approval_required: false, waiting_for_approval: 0, photos, ...over });
 const jpg = (name: string) => new File(["x"], name, { type: "image/jpeg" });
 const choose = (files: File[]) => fireEvent.change(screen.getByLabelText("Choose photos"), { target: { files } });
 
@@ -430,5 +430,77 @@ describe("the wedding template", () => {
         expect(card.textContent).toContain("Sam and Alex's wedding");
         expect(card.textContent).toContain("June 12, 2027");
         await waitFor(() => expect(card.querySelector("img")).toBeTruthy());
+    });
+});
+
+describe("the end of the night", () => {
+    beforeEach(() => {
+        vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, blob: async () => new Blob(["p"]) }) as unknown as Response));
+    });
+    const many = (n: number, status = "shown") => Array.from({ length: n }, (_, i) => photo(i + 1, "", status));
+
+    it("calls the last section 'When the night is over' for a wedding and offers the zip and the collage", async () => {
+        api.getManagedCollection.mockResolvedValue(managed(many(6), { template: "wedding" }) as never);
+        open("/collect/manage/MANAGE");
+        expect(await screen.findByRole("heading", { name: "3. When the night is over" })).toBeTruthy();
+        const zip = screen.getByRole("link", { name: "Download all 6 photos (zip)" });
+        expect(zip.getAttribute("href")).toMatch(/collections\/manage\/MANAGE\/download\/$/);
+        expect(screen.getByRole("button", { name: "Make a collage with these photos" })).toBeTruthy();
+    });
+
+    it("keeps the plain wording and no zip for a collection with no wall that is not a wedding", async () => {
+        api.getManagedCollection.mockResolvedValue(managed(many(6)) as never);
+        open("/collect/manage/MANAGE");
+        expect(await screen.findByRole("heading", { name: "3. Make the collage" })).toBeTruthy();
+        expect(screen.queryByRole("link", { name: /Download all/ })).toBeNull();
+    });
+
+    it("ends the night: stops the wall and the photos in one tap", async () => {
+        api.getManagedCollection.mockResolvedValue(managed(many(6), { template: "wedding", wall_enabled: true, wall_token: "WALL" }) as never);
+        api.updateCollection.mockResolvedValue(managed(many(6), { template: "wedding", wall_enabled: false, wall_token: "WALL", is_closed: true, is_open: false }) as never);
+        open("/collect/manage/MANAGE");
+        fireEvent.click(await screen.findByRole("button", { name: /End the night/ }));
+        await waitFor(() => expect(api.updateCollection).toHaveBeenCalledWith("MANAGE", { wall_enabled: false, is_closed: true }));
+        await waitFor(() => expect(screen.queryByRole("button", { name: /End the night/ })).toBeNull());
+    });
+
+    it("leaves photos hidden from the wall out of the collage, and does not count them toward the minimum", async () => {
+        api.getManagedCollection.mockResolvedValue(managed([...many(5), photo(9, "", "hidden")], { template: "wedding", wall_token: "WALL" }) as never);
+        open("/collect/manage/MANAGE");
+        await screen.findByRole("heading", { name: "3. When the night is over" });
+        expect(screen.getByText(/hid from the wall are left out/)).toBeTruthy();
+        fireEvent.click(screen.getByRole("button", { name: "Make a collage with these photos" }));
+        expect(await screen.findByText("The wizard")).toBeTruthy();
+        expect((store.storeSmallImages.mock.calls[store.storeSmallImages.mock.calls.length - 1] as unknown as string[][])[0]).toHaveLength(5);
+    });
+
+    it("does not let hidden photos make up the minimum", async () => {
+        api.getManagedCollection.mockResolvedValue(managed([...many(4), photo(8, "", "hidden")], { template: "wedding", wall_token: "WALL" }) as never);
+        open("/collect/manage/MANAGE");
+        await screen.findByRole("heading", { name: "3. When the night is over" });
+        expect((screen.getByRole("button", { name: "Make a collage with these photos" }) as HTMLButtonElement).disabled).toBe(true);
+    });
+
+    it("picks 600 spread evenly through the night when more than a collage can use were added", async () => {
+        api.getManagedCollection.mockResolvedValue(managed(many(900), { template: "wedding", wall_token: "WALL", max_photos: 1000 }) as never);
+        open("/collect/manage/MANAGE");
+        await screen.findByRole("heading", { name: "3. When the night is over" });
+        expect(screen.getByText(/pick 600 spread evenly/)).toBeTruthy();
+        fireEvent.click(screen.getByRole("button", { name: "Make a collage with these photos" }));
+        expect(await screen.findByText("The wizard", {}, { timeout: 8000 })).toBeTruthy();
+        expect((store.storeSmallImages.mock.calls[store.storeSmallImages.mock.calls.length - 1] as unknown as string[][])[0]).toHaveLength(600);
+    }, 30000);
+
+    it("says how long a wedding is kept: 12 months, with a warning a month ahead", async () => {
+        api.getManagedCollection.mockResolvedValue(managed(many(2), { template: "wedding", keep_days: 365, longest_days: 540, reminder_days: 30, has_email: true }) as never);
+        open("/collect/manage/MANAGE");
+        expect(await screen.findByText(/12 months after the last photo/)).toBeTruthy();
+        expect(screen.getByText(/18 months after it was started/)).toBeTruthy();
+        expect(screen.getByText(/email you 30 days before/)).toBeTruthy();
+    });
+
+    it("tells a couple how long the wedding is kept before they start", () => {
+        open("/collect?kind=wedding");
+        expect(screen.getByText(/kept 12 months after the last photo/)).toBeTruthy();
     });
 });

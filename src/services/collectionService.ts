@@ -94,6 +94,9 @@ export const deletePhoto = (manageToken: string, photoId: number) =>
 export const setPhotoStatus = (manageToken: string, photoId: number, status: "shown" | "hidden") =>
     send<void>(`manage/${encodeURIComponent(manageToken)}/photos/${photoId}/`, json("PATCH", { status }));
 
+/** Every photo of the collection as one zip file (the organizer's link is the key). Opened as a link, so the browser saves it. */
+export const downloadUrl = (manageToken: string) => `${BACKEND_URL}${BASE}manage/${encodeURIComponent(manageToken)}/download/`;
+
 /** Where one photo can be shown or fetched from (the organizer's link is the key). */
 export const photoUrl = (manageToken: string, photoId: number) => `${BACKEND_URL}${BASE}manage/${encodeURIComponent(manageToken)}/photos/${photoId}/`;
 
