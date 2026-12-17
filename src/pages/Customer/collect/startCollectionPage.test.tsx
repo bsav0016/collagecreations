@@ -45,7 +45,7 @@ describe("the group collage page: choosing what it is for", () => {
         open("/collect?kind=guests");
         expect(scroll).toHaveBeenCalledTimes(1);
         expect(screen.getByLabelText("Name of the collection")).toBeTruthy();
-        fireEvent.click(card(/Wedding or party guests/));
+        fireEvent.click(card(/Party or event guests/));
         expect(scroll).toHaveBeenCalledTimes(1);
     });
 

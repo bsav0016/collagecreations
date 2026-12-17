@@ -23,7 +23,9 @@ export interface CollectionKind {
 
 // What each kind starts with. The organizer can change every word.
 export const KINDS: CollectionKind[] = [
-    { template: "guests", name: "Wedding or party guests", blurb: "Guests add photos from their phones. Put the link on a table card.",
+    { template: "wedding", name: "Wedding", blurb: "Guests add photos from their phones and you can show them live on a screen at the reception. Put the link on a table card.",
+      titleHint: "Sam and Alex's wedding", message: "Add your favorite photos from the day. They may be shown on a screen at the reception!", goal: 300 },
+    { template: "guests", name: "Party or event guests", blurb: "Guests add photos from their phones. Put the link on a table card.",
       titleHint: "Sam and Alex's wedding", message: "Add your favorite photos from the day, and from over the years!", goal: 300 },
     { template: "gift", name: "Surprise gift", blurb: "Everyone adds a photo for someone special. They never see the link.",
       titleHint: "Grandma's 80th birthday", message: "Add a photo of you and Grandma, or one that makes you think of her. It is a surprise, so please keep it quiet!", goal: 100 },
@@ -54,6 +56,9 @@ function Head() {
     );
 }
 
+/** "Sam and Alex's wedding" from the two first names. */
+export const weddingTitle = (one: string, two: string): string => `${one.trim()} and ${two.trim()}'s wedding`;
+
 const input = "mt-1 w-full rounded-md border border-border bg-background p-2";
 
 export function StartCollectionPage(): React.ReactElement {
@@ -63,6 +68,9 @@ export function StartCollectionPage(): React.ReactElement {
     const preset = KINDS.find((k) => k.template === params.get("kind")) ?? null;
     const [kind, setKind] = useState<CollectionKind | null>(preset);
     const [title, setTitle] = useState("");
+    const [nameOne, setNameOne] = useState("");
+    const [nameTwo, setNameTwo] = useState("");
+    const [eventDate, setEventDate] = useState("");
     const [organizer, setOrganizer] = useState("");
     const [message, setMessage] = useState(preset?.message ?? "");
     const [goal, setGoal] = useState(String(preset?.goal ?? 200));
@@ -97,7 +105,8 @@ export function StartCollectionPage(): React.ReactElement {
         setError("");
         try {
             const created = await createCollection({
-                title: title.trim(),
+                title: kind.template === "wedding" ? weddingTitle(nameOne, nameTwo) : title.trim(),
+                event_date: kind.template === "wedding" ? eventDate || undefined : undefined,
                 template: kind.template,
                 organizer_name: organizer.trim() || undefined,
                 message: message.trim() || undefined,
@@ -160,14 +169,35 @@ export function StartCollectionPage(): React.ReactElement {
 
                 {kind && (
                     <form ref={formRef} onSubmit={submit} className="mx-auto mt-8 max-w-xl scroll-mt-4 space-y-4 text-left" aria-label="Start a collection">
-                        <label className="block">
-                            <span className="font-semibold">Name of the collection</span>
-                            <input className={input} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} required placeholder={kind.titleHint} />
-                        </label>
-                        <label className="block">
-                            <span className="font-semibold">Your name (optional)</span>
-                            <input className={input} value={organizer} onChange={(e) => setOrganizer(e.target.value)} maxLength={40} placeholder="Shown to people who add photos" />
-                        </label>
+                        {kind.template === "wedding" ? (
+                            <>
+                                <div className="grid gap-4 sm:grid-cols-2">
+                                    <label className="block">
+                                        <span className="font-semibold">Your first name</span>
+                                        <input className={input} value={nameOne} onChange={(e) => setNameOne(e.target.value)} maxLength={30} required placeholder="Sam" autoComplete="given-name" />
+                                    </label>
+                                    <label className="block">
+                                        <span className="font-semibold">Your partner's first name</span>
+                                        <input className={input} value={nameTwo} onChange={(e) => setNameTwo(e.target.value)} maxLength={30} required placeholder="Alex" />
+                                    </label>
+                                </div>
+                                <label className="block">
+                                    <span className="font-semibold">Wedding date (optional)</span>
+                                    <input className={input} type="date" value={eventDate} onChange={(e) => setEventDate(e.target.value)} />
+                                </label>
+                            </>
+                        ) : (
+                            <>
+                                <label className="block">
+                                    <span className="font-semibold">Name of the collection</span>
+                                    <input className={input} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} required placeholder={kind.titleHint} />
+                                </label>
+                                <label className="block">
+                                    <span className="font-semibold">Your name (optional)</span>
+                                    <input className={input} value={organizer} onChange={(e) => setOrganizer(e.target.value)} maxLength={40} placeholder="Shown to people who add photos" />
+                                </label>
+                            </>
+                        )}
                         <label className="block">
                             <span className="font-semibold">A note for the people adding photos</span>
                             <textarea className={input} value={message} onChange={(e) => setMessage(e.target.value)} maxLength={200} rows={3} />
@@ -189,7 +219,7 @@ export function StartCollectionPage(): React.ReactElement {
                         </div>
                         {error && <p role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-red-800">{error}</p>}
                         <div className="flex justify-center">
-                            <GeneralButton type="submit" text={busy ? "Starting..." : "Start the collection"} variant="primary" size="lg" disabled={busy || !title.trim()} />
+                            <GeneralButton type="submit" text={busy ? "Starting..." : "Start the collection"} variant="primary" size="lg" disabled={busy || (kind.template === "wedding" ? !nameOne.trim() || !nameTwo.trim() : !title.trim())} />
                         </div>
                     </form>
                 )}

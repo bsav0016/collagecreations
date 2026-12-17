@@ -2674,7 +2674,7 @@ components:
           type: string
         template:
           type: string
-          description: guests, gift, memorial, team or other.
+          description: wedding, guests, gift, memorial, team or other.
         organizer_name:
           type: string
         message:
@@ -2691,8 +2691,16 @@ components:
           type: string
           nullable: true
           description: YYYY-MM-DD, or null.
+        event_date:
+          type: string
+          nullable: true
+          description: The day of the event (YYYY-MM-DD), or null.
+        wall_enabled:
+          type: boolean
+          description: The live photo wall is on, so photos may be shown on a screen.
       required:
       - closes_on
+      - event_date
       - goal
       - is_open
       - message
@@ -2700,6 +2708,7 @@ components:
       - photo_count
       - template
       - title
+      - wall_enabled
     CollectionPhotoInfo:
       type: object
       properties:
@@ -2727,6 +2736,10 @@ components:
           type: string
         message:
           type: string
+        event_date:
+          type: string
+          nullable: true
+          description: The day of the event (YYYY-MM-DD), or null.
         is_open:
           type: boolean
           description: Still taking photos, so the screen can show the "add yours"
@@ -2750,6 +2763,7 @@ components:
           items:
             type: integer
       required:
+      - event_date
       - has_more
       - is_open
       - join_token
@@ -2870,6 +2884,9 @@ components:
         closes_on:
           type: string
           description: YYYY-MM-DD
+        event_date:
+          type: string
+          description: YYYY-MM-DD
         email:
           type: string
           format: email
@@ -2949,7 +2966,7 @@ components:
           type: string
         template:
           type: string
-          description: guests, gift, memorial, team or other.
+          description: wedding, guests, gift, memorial, team or other.
         organizer_name:
           type: string
         message:
@@ -2966,6 +2983,13 @@ components:
           type: string
           nullable: true
           description: YYYY-MM-DD, or null.
+        event_date:
+          type: string
+          nullable: true
+          description: The day of the event (YYYY-MM-DD), or null.
+        wall_enabled:
+          type: boolean
+          description: The live photo wall is on, so photos may be shown on a screen.
         join_token:
           type: string
           description: The contributors' link.
@@ -2974,9 +2998,6 @@ components:
         max_photos:
           type: integer
           description: How many photos it may hold; more when the wall is on.
-        wall_enabled:
-          type: boolean
-          description: The live photo wall is on.
         wall_token:
           type: string
           nullable: true
@@ -3008,6 +3029,7 @@ components:
       - approval_required
       - closes_on
       - email_sent
+      - event_date
       - expires_at
       - goal
       - has_email
@@ -3394,7 +3416,7 @@ components:
           type: string
         template:
           type: string
-          description: guests, gift, memorial, team or other.
+          description: wedding, guests, gift, memorial, team or other.
         organizer_name:
           type: string
         message:
@@ -3411,6 +3433,13 @@ components:
           type: string
           nullable: true
           description: YYYY-MM-DD, or null.
+        event_date:
+          type: string
+          nullable: true
+          description: The day of the event (YYYY-MM-DD), or null.
+        wall_enabled:
+          type: boolean
+          description: The live photo wall is on, so photos may be shown on a screen.
         join_token:
           type: string
           description: The contributors' link.
@@ -3419,9 +3448,6 @@ components:
         max_photos:
           type: integer
           description: How many photos it may hold; more when the wall is on.
-        wall_enabled:
-          type: boolean
-          description: The live photo wall is on.
         wall_token:
           type: string
           nullable: true
@@ -3447,6 +3473,7 @@ components:
       required:
       - approval_required
       - closes_on
+      - event_date
       - expires_at
       - goal
       - has_email
@@ -4439,6 +4466,9 @@ components:
         goal:
           type: integer
         closes_on:
+          type: string
+          nullable: true
+        event_date:
           type: string
           nullable: true
         is_closed:

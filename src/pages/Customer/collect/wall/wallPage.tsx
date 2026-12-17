@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import QRCode from "qrcode";
 import { joinLink, wallPhotoUrl } from "../../../../services/collectionService";
+import { longDay } from "../collectMeta";
 import { useWall } from "./useWall";
 import { dwellMs, newestForGrid, pickNext, unseenCount, type WallMeta, type WallPhoto } from "./wallState";
 
@@ -246,7 +247,7 @@ export function WallPage(): React.ReactElement {
             {status === "live" && meta && wall.photos.length > 0 && (mode === "grid" ? <Grid token={token} photos={wall.photos} /> : <Slideshow token={token} photos={wall.photos} meta={meta} />)}
 
             {status === "live" && meta && wall.photos.length > 0 && (
-                <p className="pointer-events-none absolute left-6 top-5 max-w-[50%] truncate text-xl font-semibold text-white/80 drop-shadow">{meta.title}</p>
+                <p className="pointer-events-none absolute left-6 top-5 max-w-[50%] truncate text-xl font-semibold text-white/80 drop-shadow">{meta.title}{meta.eventDate && <span className="font-normal text-white/60"> &middot; {longDay(meta.eventDate)}</span>}</p>
             )}
 
             {offline && <p role="status" className="absolute left-1/2 top-4 -translate-x-1/2 rounded-full bg-amber-500 px-4 py-1 text-sm font-semibold text-black">Reconnecting...</p>}

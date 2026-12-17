@@ -82,7 +82,7 @@ describe("starting a collection", () => {
         api.createCollection.mockResolvedValue({ ...managed([]), manage_token: "MANAGE" } as never);
         api.getManagedCollection.mockResolvedValue(managed([]) as never);
         open("/collect");
-        fireEvent.click(screen.getByRole("button", { name: /Wedding or party guests/ }));
+        fireEvent.click(screen.getByRole("button", { name: /Party or event guests/ }));
         fireEvent.change(screen.getByLabelText(/Name of the collection/), { target: { value: "  Sam and Alex  " } });
         fireEvent.click(screen.getByRole("button", { name: "Start the collection" }));
         await waitFor(() => expect(api.createCollection).toHaveBeenCalled());
@@ -369,5 +369,66 @@ describe("the organizer's wall controls", () => {
         fireEvent.change(screen.getByLabelText("Send a test photo"), { target: { files: [new File(["x"], "a.txt", { type: "text/plain" })] } });
         expect(await screen.findByRole("alert")).toBeTruthy();
         expect(api.addPhotos).not.toHaveBeenCalled();
+    });
+});
+
+describe("the wedding template", () => {
+    it("asks for two first names and a date instead of a title, and builds the title from the names", async () => {
+        api.createCollection.mockResolvedValue({ ...managed([]), manage_token: "MANAGE" } as never);
+        api.getManagedCollection.mockResolvedValue(managed([]) as never);
+        open("/collect?kind=wedding");
+        expect(screen.queryByLabelText(/Name of the collection/)).toBeNull();
+        const submit = screen.getByRole("button", { name: "Start the collection" }) as HTMLButtonElement;
+        expect(submit.disabled).toBe(true);
+        fireEvent.change(screen.getByLabelText(/Your first name/), { target: { value: " Sam " } });
+        fireEvent.change(screen.getByLabelText(/partner's first name/), { target: { value: "Alex" } });
+        fireEvent.change(screen.getByLabelText(/Wedding date/), { target: { value: "2027-06-12" } });
+        fireEvent.click(submit);
+        await waitFor(() => expect(api.createCollection).toHaveBeenCalled());
+        expect(api.createCollection.mock.calls[0][0]).toMatchObject({ title: "Sam and Alex's wedding", template: "wedding", event_date: "2027-06-12", goal: 300 });
+        expect(trackEvent).toHaveBeenCalledWith("collection_started", { kind: "wedding" });
+    });
+
+    it("leaves the date out when none is given, and never sends one for other kinds", async () => {
+        api.createCollection.mockResolvedValue({ ...managed([]), manage_token: "MANAGE" } as never);
+        api.getManagedCollection.mockResolvedValue(managed([]) as never);
+        open("/collect?kind=wedding");
+        fireEvent.change(screen.getByLabelText(/Your first name/), { target: { value: "Sam" } });
+        fireEvent.change(screen.getByLabelText(/partner's first name/), { target: { value: "Alex" } });
+        fireEvent.click(screen.getByRole("button", { name: "Start the collection" }));
+        await waitFor(() => expect(api.createCollection).toHaveBeenCalled());
+        expect(api.createCollection.mock.calls[0][0].event_date).toBeUndefined();
+    });
+
+    it("greets guests with the couple's names and the date, and tells them the screen may show their photos", async () => {
+        api.getCollection.mockResolvedValue(info({ title: "Sam and Alex's wedding", template: "wedding", event_date: "2027-06-12", wall_enabled: false }) as never);
+        open("/collect/join/JOIN");
+        expect(await screen.findByRole("heading", { name: "Add your photos to Sam and Alex's wedding" })).toBeTruthy();
+        expect(screen.getByText("June 12, 2027")).toBeTruthy();
+        expect(screen.getByText(/may be shown on a screen at the event/)).toBeTruthy();
+    });
+
+    it("tells guests about the screen for any collection that has the wall on, and says nothing for one that has not", async () => {
+        api.getCollection.mockResolvedValue(info({ wall_enabled: true }) as never);
+        open("/collect/join/JOIN");
+        expect(await screen.findByText(/may be shown on a screen at the event/)).toBeTruthy();
+    });
+
+    it("keeps the guest page of a gift as it was", async () => {
+        api.getCollection.mockResolvedValue(info({ template: "gift", wall_enabled: false }) as never);
+        open("/collect/join/JOIN");
+        expect(await screen.findByRole("heading", { name: "Sam and Alex" })).toBeTruthy();
+        expect(screen.queryByText(/shown on a screen/)).toBeNull();
+    });
+
+    it("prints a table card with the names, the date and the code", async () => {
+        api.getManagedCollection.mockResolvedValue(managed([], { title: "Sam and Alex's wedding", template: "wedding", event_date: "2027-06-12" }) as never);
+        open("/collect/manage/MANAGE");
+        await screen.findByRole("button", { name: /Print table card/ });
+        const card = document.querySelector(".print\\:block") as HTMLElement;
+        expect(card.textContent).toContain("Add your photos to");
+        expect(card.textContent).toContain("Sam and Alex's wedding");
+        expect(card.textContent).toContain("June 12, 2027");
+        await waitFor(() => expect(card.querySelector("img")).toBeTruthy());
     });
 });

@@ -15,7 +15,7 @@ vi.mock("../../../services/collectionService", async (original) => ({
     savedCollections: () => [],
 }));
 
-const wedding = COLLECT_LANDINGS.find((l) => l.kind === "guests")!;
+const wedding = COLLECT_LANDINGS.find((l) => l.kind === "wedding")!;
 const gift = COLLECT_LANDINGS.find((l) => l.kind === "gift")!;
 
 const open = (path: string) =>
@@ -89,10 +89,10 @@ describe("the group-collage landing pages", () => {
         expect(screen.getByRole("button", { name: /Surprise gift/ }).getAttribute("aria-pressed")).toBe("true");
     });
 
-    it("send the wedding page to the guests kind, not the gift kind", () => {
+    it("send the wedding page to the wedding kind, not the gift kind", () => {
         open(`/${wedding.path}`);
         fireEvent.click(screen.getAllByRole("button", { name: wedding.button })[0]);
-        expect(screen.getByRole("button", { name: /Wedding or party guests/ }).getAttribute("aria-pressed")).toBe("true");
+        expect(screen.getByRole("button", { name: /^Wedding/ }).getAttribute("aria-pressed")).toBe("true");
         expect(screen.getByRole("button", { name: /Surprise gift/ }).getAttribute("aria-pressed")).toBe("false");
     });
 });

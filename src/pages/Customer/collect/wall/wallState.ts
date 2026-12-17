@@ -14,6 +14,8 @@ export interface WallMeta {
     title: string;
     organizerName: string;
     message: string;
+    /** The day of the event (YYYY-MM-DD), if the organizer gave one. */
+    eventDate: string | null;
     /** Still taking photos, so the screen shows the "add yours" code. */
     isOpen: boolean;
     joinToken: string;
@@ -52,6 +54,7 @@ export function applyWall(state: WallState, answer: CollectionWall): WallState {
             title: answer.title,
             organizerName: answer.organizer_name,
             message: answer.message,
+            eventDate: answer.event_date ?? null,
             isOpen: answer.is_open,
             joinToken: answer.join_token,
         },

@@ -10,7 +10,7 @@ import { useConstants } from "../../../context/constantsContext";
 import { useLocalDatabase } from "../../../context/databaseContext";
 import { trackEvent } from "../../../utils/analytics";
 import { looksLikePhoto, shrinkForUpload, squareTile } from "../../../utils/collectionPhotos";
-import { longDate } from "./collectMeta";
+import { longDate, longDay } from "./collectMeta";
 import { databaseUtils } from "../collageCreationPage/databaseUtils";
 import { CollageCreationStep } from "../collageCreationPage/enums/collageCreationStep";
 import {
@@ -199,7 +199,7 @@ export function ManageCollectionPage(): React.ReactElement {
                     <div className="mt-2 flex flex-wrap gap-1">
                         <GeneralButton text="Copy link" variant="ghost" onClick={() => void copy(link)} />
                         <GeneralButton text="Share" variant="ghost" onClick={() => void share(link, collection.title)} />
-                        <GeneralButton text="Print QR card" variant="ghost" onClick={() => window.print()} />
+                        <GeneralButton text="Print table card (or save as PDF)" variant="ghost" onClick={() => window.print()} />
                     </div>
                     {qr && <img src={qr} alt="QR code that opens the link" className="mx-auto mt-3 h-40 w-40" />}
                     <details className="mt-3 text-sm">
@@ -311,10 +311,23 @@ export function ManageCollectionPage(): React.ReactElement {
 
             {/* Only on paper: a card to stand on a table. */}
             <div className="hidden print:block" aria-hidden="true">
-                <h1 className="text-5xl font-bold">{collection.title}</h1>
-                <p className="mt-4 text-2xl">{collection.message || "Add your photos to our collage"}</p>
-                {qr && <img src={qr} alt="" className="mx-auto mt-8 h-96 w-96" />}
-                <p className="mt-6 text-2xl">Point your phone's camera at the code to add your photos.</p>
+                {collection.template === "wedding" ? (
+                    <>
+                        <p className="text-3xl">Add your photos to</p>
+                        <h1 className="mt-2 text-6xl font-bold">{collection.title}</h1>
+                        {collection.event_date && <p className="mt-3 text-2xl">{longDay(collection.event_date)}</p>}
+                        {qr && <img src={qr} alt="" className="mx-auto mt-10 h-96 w-96" />}
+                        <p className="mt-8 text-3xl">Point your phone's camera at the code.</p>
+                        <p className="mt-2 text-xl">No app and no sign-in needed. Your photos may appear on the screen tonight.</p>
+                    </>
+                ) : (
+                    <>
+                        <h1 className="text-5xl font-bold">{collection.title}</h1>
+                        <p className="mt-4 text-2xl">{collection.message || "Add your photos to our collage"}</p>
+                        {qr && <img src={qr} alt="" className="mx-auto mt-8 h-96 w-96" />}
+                        <p className="mt-6 text-2xl">Point your phone's camera at the code to add your photos.</p>
+                    </>
+                )}
             </div>
         </Page>
     );

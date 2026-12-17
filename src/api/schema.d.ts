@@ -1191,7 +1191,7 @@ export interface components {
         };
         Collection: {
             title: string;
-            /** @description guests, gift, memorial, team or other. */
+            /** @description wedding, guests, gift, memorial, team or other. */
             template: string;
             organizer_name: string;
             message: string;
@@ -1202,6 +1202,10 @@ export interface components {
             is_open: boolean;
             /** @description YYYY-MM-DD, or null. */
             closes_on: string | null;
+            /** @description The day of the event (YYYY-MM-DD), or null. */
+            event_date: string | null;
+            /** @description The live photo wall is on, so photos may be shown on a screen. */
+            wall_enabled: boolean;
         };
         CollectionPhotoInfo: {
             id: number;
@@ -1214,6 +1218,8 @@ export interface components {
             title: string;
             organizer_name: string;
             message: string;
+            /** @description The day of the event (YYYY-MM-DD), or null. */
+            event_date: string | null;
             /** @description Still taking photos, so the screen can show the "add yours" code. */
             is_open: boolean;
             /** @description What the "add yours" code points to. */
@@ -1271,6 +1277,8 @@ export interface components {
             goal?: number;
             /** @description YYYY-MM-DD */
             closes_on?: string;
+            /** @description YYYY-MM-DD */
+            event_date?: string;
             /**
              * Format: email
              * @description Optional: the private link is emailed here.
@@ -1309,7 +1317,7 @@ export interface components {
         };
         CreatedCollection: {
             title: string;
-            /** @description guests, gift, memorial, team or other. */
+            /** @description wedding, guests, gift, memorial, team or other. */
             template: string;
             organizer_name: string;
             message: string;
@@ -1320,13 +1328,15 @@ export interface components {
             is_open: boolean;
             /** @description YYYY-MM-DD, or null. */
             closes_on: string | null;
+            /** @description The day of the event (YYYY-MM-DD), or null. */
+            event_date: string | null;
+            /** @description The live photo wall is on, so photos may be shown on a screen. */
+            wall_enabled: boolean;
             /** @description The contributors' link. */
             join_token: string;
             is_closed: boolean;
             /** @description How many photos it may hold; more when the wall is on. */
             max_photos: number;
-            /** @description The live photo wall is on. */
-            wall_enabled: boolean;
             /** @description The wall's link, made the first time the wall is turned on; null before that. */
             wall_token: string | null;
             /** @description New photos wait for the organizer before they show on the wall. */
@@ -1506,7 +1516,7 @@ export interface components {
         KindEnum: "collage" | "regular";
         ManagedCollection: {
             title: string;
-            /** @description guests, gift, memorial, team or other. */
+            /** @description wedding, guests, gift, memorial, team or other. */
             template: string;
             organizer_name: string;
             message: string;
@@ -1517,13 +1527,15 @@ export interface components {
             is_open: boolean;
             /** @description YYYY-MM-DD, or null. */
             closes_on: string | null;
+            /** @description The day of the event (YYYY-MM-DD), or null. */
+            event_date: string | null;
+            /** @description The live photo wall is on, so photos may be shown on a screen. */
+            wall_enabled: boolean;
             /** @description The contributors' link. */
             join_token: string;
             is_closed: boolean;
             /** @description How many photos it may hold; more when the wall is on. */
             max_photos: number;
-            /** @description The live photo wall is on. */
-            wall_enabled: boolean;
             /** @description The wall's link, made the first time the wall is turned on; null before that. */
             wall_token: string | null;
             /** @description New photos wait for the organizer before they show on the wall. */
@@ -1973,6 +1985,7 @@ export interface components {
             organizer_name?: string;
             goal?: number;
             closes_on?: string | null;
+            event_date?: string | null;
             is_closed?: boolean;
             wall_enabled?: boolean;
             approval_required?: boolean;
